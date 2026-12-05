@@ -192,7 +192,7 @@ _CORE_SPECS = (
         support_tier="supported",
         description="Numerical arrays and scientific computing.",
         python_note=(
-            "AnshPy integration CI tests Python 3.11–3.14; consult NumPy for its "
+            "AnshPy compatibility CI tests Python 3.11 and 3.14 endpoints; consult NumPy for its "
             "full supported range."
         ),
         platform_note=(
@@ -210,7 +210,7 @@ _CORE_SPECS = (
         support_tier="supported",
         description="Tabular data structures and data analysis.",
         python_note=(
-            "AnshPy integration CI tests Python 3.11–3.14; consult pandas for its "
+            "AnshPy compatibility CI tests Python 3.11 and 3.14 endpoints; consult pandas for its "
             "full supported range."
         ),
         platform_note=(
@@ -228,7 +228,8 @@ _CORE_SPECS = (
         support_tier="supported",
         description="HTTP requests for web APIs and services.",
         python_note=(
-            "AnshPy integration CI tests Python 3.11–3.14; consult Requests for its "
+            "AnshPy compatibility CI tests Python 3.11 and 3.14 endpoints; "
+            "consult Requests for its "
             "full supported range."
         ),
         platform_note=("AnshPy integration CI targets Windows, macOS, and Linux."),
@@ -243,7 +244,7 @@ _CORE_SPECS = (
         support_tier="supported",
         description="Sync and async HTTP client.",
         python_note=(
-            "AnshPy integration CI tests Python 3.11–3.14; consult HTTPX for its "
+            "AnshPy compatibility CI tests Python 3.11 and 3.14 endpoints; consult HTTPX for its "
             "full supported range."
         ),
         platform_note=("AnshPy integration CI targets Windows, macOS, and Linux."),
@@ -258,7 +259,7 @@ _CORE_SPECS = (
         support_tier="supported",
         description="Rich text and formatting for terminals.",
         python_note=(
-            "AnshPy integration CI tests Python 3.11–3.14; consult Rich for its "
+            "AnshPy compatibility CI tests Python 3.11 and 3.14 endpoints; consult Rich for its "
             "full supported range."
         ),
         platform_note=("AnshPy integration CI targets Windows, macOS, and Linux."),
@@ -273,7 +274,7 @@ _CORE_SPECS = (
         support_tier="supported",
         description="Composable command-line interfaces.",
         python_note=(
-            "AnshPy integration CI tests Python 3.11–3.14; consult Click for its "
+            "AnshPy compatibility CI tests Python 3.11 and 3.14 endpoints; consult Click for its "
             "full supported range."
         ),
         platform_note=("AnshPy integration CI targets Windows, macOS, and Linux."),

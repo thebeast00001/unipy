@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import argparse
 import json
 import re
 import sys
@@ -140,13 +141,22 @@ def load_matrix(path: Path = DEFAULT_MATRIX_PATH) -> dict[str, Any]:
     }
 
 
-def github_matrix(matrix: dict[str, Any]) -> dict[str, Any]:
-    """Return the GitHub Actions strategy object for the configured matrix."""
+def github_matrix(matrix: dict[str, Any], *, profile: str = "boundary") -> dict[str, Any]:
+    """Return the GitHub Actions strategy for the boundary or pull-request lane."""
+    if profile not in {"boundary", "pull-request"}:
+        raise ValueError("profile must be 'boundary' or 'pull-request'")
+    python_versions = list(matrix["python_versions"])
+    version_tracks = list(matrix["version_tracks"])
+    if profile == "pull-request":
+        # Exercise both supported Python endpoints, all OSes, and each latest
+        # compatible package release. Do not publish this partial lane as evidence.
+        python_versions = list(dict.fromkeys((python_versions[0], python_versions[-1])))
+        version_tracks = ["latest"]
     return {
         "extra": list(matrix["extras"]),
         "os": list(matrix["platforms"]),
-        "python-version": list(matrix["python_versions"]),
-        "version-track": list(matrix["version_tracks"]),
+        "python-version": python_versions,
+        "version-track": version_tracks,
         "include": [
             {
                 "extra": extra,
@@ -160,7 +170,7 @@ def github_matrix(matrix: dict[str, Any]) -> dict[str, Any]:
                 ),
             }
             for extra, integration in matrix["extras"].items()
-            for track in matrix["version_tracks"]
+            for track in version_tracks
         ],
     }
 
@@ -221,13 +231,19 @@ def version_at_least(version: object, minimum: str) -> bool:
     return installed_parts >= minimum_parts
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Expand AnshPy's compatibility CI matrix.")
+    parser.add_argument(
+        "--profile", choices=("boundary", "pull-request"), default="boundary"
+    )
+    args = parser.parse_args(argv)
     try:
         matrix = load_matrix()
+        result = github_matrix(matrix, profile=args.profile)
     except ValueError as error:
         print(error, file=sys.stderr)
         return 2
-    print(json.dumps(github_matrix(matrix), separators=(",", ":")))
+    print(json.dumps(result, separators=(",", ":")))
     return 0
 
 

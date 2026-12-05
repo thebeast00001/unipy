@@ -15,6 +15,7 @@ import anshpy
 from anshpy import _loader
 from anshpy._errors import MissingIntegrationError
 from anshpy._registry import INTEGRATIONS
+from support_contract import SUPPORTED_THIRD_PARTY_ALIASES
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
@@ -95,20 +96,32 @@ def test_unknown_attributes_raise_attribute_error(monkeypatch: pytest.MonkeyPatc
         anshpy.not_an_integration
 
 
-def test_missing_integration_has_install_guidance(monkeypatch: pytest.MonkeyPatch) -> None:
+@pytest.mark.parametrize("alias", SUPPORTED_THIRD_PARTY_ALIASES)
+def test_missing_integration_has_install_guidance_for_every_supported_alias(
+    alias: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    spec = INTEGRATIONS[alias]
+    cached = anshpy.__dict__.pop(alias, None)
+
     def missing_module(module_name: str) -> ModuleType:
         raise ModuleNotFoundError(f"No module named {module_name!r}", name=module_name)
 
     monkeypatch.setattr(_loader, "import_module", missing_module)
 
-    with pytest.raises(MissingIntegrationError) as captured:
-        anshpy.np
+    try:
+        with pytest.raises(MissingIntegrationError) as captured:
+            getattr(anshpy, alias)
+    finally:
+        if cached is not None:
+            anshpy.__dict__[alias] = cached
 
     error = captured.value
-    assert error.alias == "np"
-    assert error.distribution_name == "numpy"
-    assert "python -m pip install numpy" in str(error)
-    assert "uv add numpy" in str(error)
+    assert error.alias == alias
+    assert error.module_name == spec.module_name
+    assert error.distribution_name == spec.distribution_name
+    assert error.extra == spec.extra
+    assert f"python -m pip install {spec.distribution_name}" in str(error)
+    assert f"uv add {spec.distribution_name}" in str(error)
     assert isinstance(error.__cause__, ModuleNotFoundError)
 
 

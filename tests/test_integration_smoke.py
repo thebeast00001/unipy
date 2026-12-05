@@ -8,9 +8,10 @@ import pytest
 
 import anshpy
 from anshpy._registry import INTEGRATIONS
+from support_contract import SUPPORTED_THIRD_PARTY_ALIASES
 
 
-@pytest.mark.parametrize("alias", ("np", "pd", "requests", "httpx", "rich", "click"))
+@pytest.mark.parametrize("alias", SUPPORTED_THIRD_PARTY_ALIASES)
 def test_supported_integration_import_and_basic_operation(alias: str) -> None:
     spec = INTEGRATIONS[alias]
     upstream = pytest.importorskip(spec.module_name)
@@ -40,3 +41,5 @@ def test_supported_integration_import_and_basic_operation(alias: str) -> None:
         result = testing.CliRunner().invoke(greet, ["--name", "Ansh"])
         assert result.exit_code == 0
         assert result.output == "hello Ansh\n"
+    else:
+        pytest.fail(f"No integration smoke operation is defined for supported alias {alias!r}")

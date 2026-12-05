@@ -21,6 +21,21 @@ third-party integrations have the
 third-party mappings are marked `experimental`. Standard-library entries are
 marked `core`.
 
+## Compatibility evidence contract
+
+| Requirement | Status |
+| --- | --- |
+| Define `core`, `supported`, and `experimental` contracts and required evidence | Implemented in README and enforced by tests |
+| Derive release observations from CI package installs | Implemented; reports exact minimum, sample, and latest tested versions |
+| Run latest-version checks on pull requests | Implemented; 36 cells across six integrations, two Python endpoints, and three OSes |
+| Run boundary checks nightly or on demand | Implemented; 108 cells (72 minimum/latest boundaries plus 36 sample cells) |
+| Test lazy import identity, package mapping, missing-package guidance, and smoke behavior for each supported alias | Implemented; CI gates the supported registry against these tests and the matrix |
+| Require compatibility evidence before promoting an experimental alias | Implemented as a registry/matrix/test contract gate |
+| Attach compatibility evidence to every published GitHub Release | Implemented as a release workflow; first live release run is pending a published release |
+
+Compatibility evidence covers the configured versions and environments; it is
+not proof for every upstream release between the tested points.
+
 ## V1.x
 
 | # | Feature | Status |
@@ -37,17 +52,17 @@ marked `core`.
 | 20 | Install plans for a chosen package set, without execution | Implemented |
 
 CI compatibility evidence tests each curated integration's configured
-minimum, fixed intermediate sample, and pip's latest compatible version
-across the supported Python and platform matrix. `doctor` reports these
-releases and calls out incomplete proof. Other versions between samples are
-not exhaustively tested. Platform and wheel notes are catalog guidance, not
-live package-index queries.
+minimum, fixed intermediate sample, and pip's latest compatible version on
+Python 3.11 and 3.14 across three operating systems. Pull requests run the
+latest track only. `doctor` reports these releases and calls out incomplete
+proof. Other versions between samples are not exhaustively tested. Platform
+and wheel notes are catalog guidance, not live package-index queries.
 
 ## Later
 
 | # | Feature | Status |
 | --- | --- | --- |
-| 21 | Compatibility dashboard generated from integration CI results | Implemented as workflow artifact |
+| 21 | Compatibility dashboard generated from integration CI results | Implemented as workflow artifact and GitHub Release asset |
 | 22 | Optional GPU and accelerator capability probes | Implemented for PyTorch, TensorFlow, JAX, and CuPy |
 | 23 | Versioned offline registry snapshots | Implemented |
 | 24 | PyPI provenance display for packages with attestations | Implemented as explicit online lookup |
@@ -68,14 +83,17 @@ been deprecated.
 
 ## Boundaries
 
-The compatibility workflow expands a checked-in matrix across six curated
-integrations, three operating systems, Python 3.11–3.14, and minimum/sample/latest
-version tracks (216 cells). Each CI cell records the requested and installed
-package version, Python version, runner label, source revision, workflow run,
-and test outcome. The dashboard validates all expected cells and displays
-missing ones; only complete evidence can be bundled into the CI-built package.
-Artifacts are retained for 90 days. Versions other than the configured floor,
-sample, and latest release are not exhaustively tested. Hardware probes only
+Pull requests run 36 latest-version cells for six curated integrations across
+three operating systems and Python 3.11/3.14. The nightly/on-demand boundary
+matrix runs 108 cells: minimum, sample, and latest releases on the same
+operating-system and Python endpoints. Each CI cell records the requested and
+installed package version, Python version, runner label, source revision,
+workflow run, and test outcome. The dashboard validates all expected cells and
+displays missing ones; only complete evidence can be bundled into the CI-built
+package. Artifacts are retained for 90 days, and a release workflow attaches
+the package distributions plus JSON/HTML evidence to each published GitHub
+Release. Versions other than the configured floor, sample, and latest release
+are not exhaustively tested. Hardware probes only
 query device visibility. Provenance and vulnerability lookups contact PyPI
 only when explicitly requested; provenance metadata is displayed without
 cryptographic verification. Plugins run only when explicitly allowlisted and
@@ -87,7 +105,7 @@ loaded by the application or by `anshpy plugins validate`.
 | --- | --- | --- |
 | 1 | Versioned integration passports with explicit evidence gaps | Implemented; offline v1 schema |
 | 2 | Capability-based provider discovery and selection | Implemented; explicit inspect/select/resolve API |
-| 3 | Published compatibility evidence from tested package versions | Implemented; workflow artifact is bundled into built packages |
+| 3 | Published compatibility evidence from tested package versions | Implemented; bundled into release distributions and attached to GitHub Releases |
 | 4 | Root-cause import diagnosis and reviewed repair plans | Implemented; imports are explicit and repair commands never run automatically |
 | 5 | Environment capture and comparison | Implemented; versioned offline snapshots and field-level diffs |
 | 6 | Installed-environment security reporting | Implemented; explicit OSV queries for installed distributions |

@@ -167,12 +167,12 @@ def test_dashboard_rejects_missing_result_directory(tmp_path: Path) -> None:
         build_dashboard(tmp_path / "missing", tmp_path / "dashboard")
 
 
-def test_shared_matrix_expands_to_216_unique_version_cells() -> None:
+def test_boundary_matrix_expands_to_108_unique_version_cells() -> None:
     matrix = compatibility_matrix.load_matrix()
     cells = compatibility_matrix.expected_cells(matrix)
     github = compatibility_matrix.github_matrix(matrix)
 
-    assert len(cells) == 216
+    assert len(cells) == 108
     assert len(
         {
             (
@@ -183,13 +183,30 @@ def test_shared_matrix_expands_to_216_unique_version_cells() -> None:
             )
             for cell in cells
         }
-    ) == 216
-    assert github["python-version"] == ["3.11", "3.12", "3.13", "3.14"]
+    ) == 108
+    assert github["python-version"] == ["3.11", "3.14"]
     assert set(github["extra"]) == {"numpy", "pandas", "requests", "httpx", "rich", "click"}
     assert github["version-track"] == ["minimum", "sample", "latest"]
     assert len(github["include"]) == 18
     assert github["include"][0]["target-version"] == "2.3.5"
     assert github["include"][1]["target-version"] == "2.4.1"
+
+
+def test_pull_request_matrix_is_36_latest_only_cells() -> None:
+    matrix = compatibility_matrix.load_matrix()
+    github = compatibility_matrix.github_matrix(matrix, profile="pull-request")
+
+    assert github["python-version"] == ["3.11", "3.14"]
+    assert github["version-track"] == ["latest"]
+    assert len(github["include"]) == 6
+    assert all(entry["target-version"] == "" for entry in github["include"])
+    assert (
+        len(github["extra"])
+        * len(github["os"])
+        * len(github["python-version"])
+        * len(github["version-track"])
+        == 36
+    )
 
 
 def test_optional_extras_use_the_configured_ci_floors() -> None:
@@ -235,7 +252,7 @@ def test_legacy_versioned_matrix_remains_readable(tmp_path: Path) -> None:
     loaded = compatibility_matrix.load_matrix(matrix_path)
 
     assert loaded["schema"] == "anshpy.compatibility-matrix/v2"
-    assert len(compatibility_matrix.expected_cells(loaded)) == 144
+    assert len(compatibility_matrix.expected_cells(loaded)) == 72
 
 
 @pytest.mark.parametrize(

@@ -16,7 +16,7 @@ def test_ecosystem_graph_is_offline_deterministic_and_has_valid_edges() -> None:
     assert first == second
     assert first["schema"] == "anshpy.ecosystem-graph/v1"
     assert first["online_lookup"] is False
-    assert len([node for node in first["nodes"] if node["kind"] == "integration"]) == 106
+    assert len([node for node in first["nodes"] if node["kind"] == "integration"]) == 177
     assert all(edge["source"] in node_ids and edge["target"] in node_ids for edge in first["edges"])
     assert any(
         edge["relationship"] == "alternative-to" and edge["capability"] == "arrays"

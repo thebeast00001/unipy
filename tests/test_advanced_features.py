@@ -27,10 +27,10 @@ def test_snapshot_export_load_and_inspection_round_trip(tmp_path: Path) -> None:
     entries = catalog.load_snapshot(path)
     report = catalog.inspect_snapshot(path)
 
-    assert len(entries) == 106
+    assert len(entries) == 177
     assert report["valid"] is True
-    assert report["entries"] == 106
-    assert report["standard_library"] == 41
+    assert report["entries"] == 177
+    assert report["standard_library"] == 112
     assert report["third_party"] == 65
 
 

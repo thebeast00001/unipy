@@ -15,7 +15,8 @@
 | 9 | Support tiers and Python/platform notes per integration | Implemented |
 | 10 | Diagnostics that distinguish missing packages from broken imports | Implemented |
 
-The catalog has 106 entries. Six third-party integrations have the
+The catalog has 177 entries, including 112 standard-library aliases. Six
+third-party integrations have the
 `supported` tier and are configured in the integration CI matrix; other
 third-party mappings are marked `experimental`. Standard-library entries are
 marked `core`.

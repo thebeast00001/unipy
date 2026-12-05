@@ -21,10 +21,10 @@ def _clean_environment(monkeypatch: pytest.MonkeyPatch) -> None:
         "doctor_report",
         lambda _manager: {
             "summary": {
-                "total": 106,
+                "total": 177,
                 "installed": 2,
                 "missing": 63,
-                "standard_library": 41,
+                "standard_library": 112,
             },
             "dependency_health": None,
         },
@@ -81,7 +81,7 @@ def test_catalog_limit_and_offset_report_pagination(
     report = json.loads(capsys.readouterr().out)
     assert result == 0
     assert report["count"] == 3
-    assert report["total_count"] == 41
+    assert report["total_count"] == 112
     assert report["pagination"] == {
         "limit": 3,
         "offset": 4,
@@ -364,10 +364,10 @@ def test_check_reports_unavailable_package_manager_as_partial(
         "doctor_report",
         lambda _manager: {
             "summary": {
-                "total": 106,
+                "total": 177,
                 "installed": 2,
                 "missing": 63,
-                "standard_library": 41,
+                "standard_library": 112,
             },
             "dependency_health": {
                 "manager": "uv",

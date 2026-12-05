@@ -1,3 +1,4 @@
+import importlib
 import os
 import random
 import subprocess
@@ -164,6 +165,10 @@ def test_simultaneous_first_access_is_serialized(monkeypatch: pytest.MonkeyPatch
 @pytest.mark.parametrize("alias", INTEGRATIONS)
 def test_installed_integration_returns_original_module(alias: str) -> None:
     spec = INTEGRATIONS[alias]
-    upstream_module = pytest.importorskip(spec.module_name)
+    upstream_module = (
+        importlib.import_module(spec.module_name)
+        if spec.distribution_name is None
+        else pytest.importorskip(spec.module_name)
+    )
 
     assert getattr(anshpy, alias) is upstream_module

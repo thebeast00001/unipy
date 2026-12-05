@@ -23,7 +23,7 @@ def make_capture(
         "schema_version": 1,
         "captured_at": captured_at,
         "anshpy_version": "0.1.0",
-        "registry_version": "1.2.0",
+        "registry_version": "1.3.0",
         "environment": {
             "python_implementation": "CPython",
             "python_version": "3.14.3",
@@ -77,7 +77,7 @@ def test_capture_records_local_metadata_without_importing_providers(
     result = environment.capture()
 
     assert result["schema"] == "anshpy.environment/v1"
-    assert result["registry_version"] == "1.2.0"
+    assert result["registry_version"] == "1.3.0"
     assert len(result["integrations"]) == len(INTEGRATIONS)
     numpy_record = next(item for item in result["integrations"] if item["alias"] == "np")
     assert numpy_record["installed_version"] == "2.1.0"

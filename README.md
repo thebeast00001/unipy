@@ -110,10 +110,12 @@ while the notes point to the project's CI targets and upstream constraints.
 They do not guarantee that every upstream version or platform combination has
 been tested.
 
-The catalog currently contains 106 records: 41 standard-library modules, 6
-curated third-party integrations, and 59 experimental third-party mappings.
+The catalog currently contains 177 records: 112 standard-library modules, 6
+supported third-party integrations, and 59 experimental third-party mappings.
 Experimental mappings import lazily when the upstream package is installed,
-but are not exercised by AnshPy's integration CI yet. The curated entries are:
+but are not exercised by AnshPy's integration CI yet. All catalog entries
+resolve lazily; standard-library entries are available with Python, and
+third-party packages remain opt-in. A few examples are:
 
 | Alias | Category | Import module | Distribution | Tier |
 | --- | --- | --- | --- | --- |
@@ -123,6 +125,11 @@ but are not exercised by AnshPy's integration CI yet. The curated entries are:
 | `httpx` | `web` | `httpx` | `httpx` | supported |
 | `rich` | `devtools` | `rich` | `rich` | supported |
 | `click` | `devtools` | `click` | `click` | supported |
+| `asyncio` | `runtime` | `asyncio` | Python standard library | core |
+| `futures` | `runtime` | `concurrent.futures` | Python standard library | core |
+| `inspect` | `devtools` | `inspect` | Python standard library | core |
+| `tomllib` | `configuration` | `tomllib` | Python standard library | core |
+| `elementtree` | `data` | `xml.etree.ElementTree` | Python standard library | core |
 | `random` | `stdlib` | `random` | Python standard library | core |
 
 ## Command-line tools

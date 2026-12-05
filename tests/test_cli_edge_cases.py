@@ -81,6 +81,34 @@ def test_tested_range_summary_distinguishes_incomplete_endpoint_proof() -> None:
     assert "intermediate versions are not exhaustive" in text
 
 
+def test_catalog_info_surfaces_compatibility_range_evidence(
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    monkeypatch.setattr(
+        "anshpy.catalog.passport",
+        lambda _alias: {
+            "compatibility": {
+                "tested_version_range": None,
+                "tested_version_range_status": "endpoint-tested",
+                "ci_observations_status": "published",
+                "ci_version_range_coverage": {
+                    "expected_ranges": 12,
+                    "verified_ranges": 12,
+                    "complete": True,
+                },
+            }
+        },
+    )
+
+    result = main(["catalog", "info", "numpy"])
+
+    output = capsys.readouterr().out
+    assert result == 0
+    assert "Tested version range: verified: 12/12 minimum/latest endpoint pairs" in output
+    assert "Compatibility evidence: published" in output
+
+
 def test_provenance_network_error_is_json(
     monkeypatch: pytest.MonkeyPatch,
     capsys: pytest.CaptureFixture[str],

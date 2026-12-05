@@ -312,10 +312,12 @@ def _catalog(args: argparse.Namespace) -> int:
         if spec is None:
             return _resolution_error(args.name, matches, args.json)
         entry = _catalog_entry(spec, check_installation=True)
+        compatibility = anshpy.catalog.passport(spec.alias)["compatibility"]
         info_payload: dict[str, Any] = {
             "schema": "anshpy.catalog/v1",
             "status": "complete",
             "entry": entry,
+            "compatibility": compatibility,
         }
         if entry["installation_status"] == "metadata-error":
             info_payload["status"] = "partial"
@@ -334,6 +336,19 @@ def _catalog(args: argparse.Namespace) -> int:
             print(f"Installed: {_terminal_text(entry['installation_status'])}")
             if entry["installed_version"] is not None:
                 print(f"Installed version: {_terminal_text(entry['installed_version'])}")
+            print(
+                "Tested version range: "
+                + _terminal_text(
+                    _tested_range_text(
+                        compatibility["tested_version_range"],
+                        compatibility.get("ci_version_range_coverage"),
+                    )
+                )
+            )
+            print(
+                "Compatibility evidence: "
+                + _terminal_text(compatibility["ci_observations_status"])
+            )
             if spec.tags:
                 print("Tags: " + ", ".join(spec.tags))
             print(f"Python: {_terminal_text(spec.python_note)}")

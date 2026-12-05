@@ -247,6 +247,9 @@ def test_record_ci_result_maps_extras_to_public_aliases(
     current_python = record_ci_result.sys.version_info
     monkeypatch.setenv("MATRIX_PYTHON", f"{current_python.major}.{current_python.minor}")
     monkeypatch.setenv("CI_STATUS", "success")
+    monkeypatch.delenv("GITHUB_SHA", raising=False)
+    monkeypatch.delenv("GITHUB_RUN_ID", raising=False)
+    monkeypatch.delenv("GITHUB_RUN_ATTEMPT", raising=False)
     monkeypatch.setattr(record_ci_result.metadata, "version", lambda _: "2.1.0")
 
     assert record_ci_result.main() == 0

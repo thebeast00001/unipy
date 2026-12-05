@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 from anshpy import _loader
-from anshpy.cli import main
+from anshpy.cli import _tested_range_text, main
 
 
 def test_plugin_config_error_is_json(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
@@ -65,6 +65,20 @@ def test_passport_command_emits_versioned_json(capsys: pytest.CaptureFixture[str
     assert report["schema"] == "anshpy.integration-passport/v1"
     assert report["identity"]["alias"] == "random"
     assert report["installation"]["status"] == "standard-library"
+
+
+def test_tested_range_summary_distinguishes_incomplete_endpoint_proof() -> None:
+    text = _tested_range_text(
+        None,
+        {
+            "expected_ranges": 4,
+            "verified_ranges": 3,
+            "complete": False,
+        },
+    )
+
+    assert text.startswith("incomplete: 3/4 minimum/latest endpoint pairs")
+    assert "intermediate versions are not exhaustive" in text
 
 
 def test_provenance_network_error_is_json(

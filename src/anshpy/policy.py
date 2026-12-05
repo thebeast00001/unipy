@@ -154,6 +154,16 @@ def check(
         successes = sum(item.get("outcome") == "success" for item in observations)
         failures = sum(item.get("outcome") == "failure" for item in observations)
         coverage = compatibility.get("coverage")
+        version_range_coverage = compatibility.get("version_range_coverage")
+        expected_ranges = (
+            version_range_coverage.get("expected_ranges")
+            if isinstance(version_range_coverage, dict)
+            else None
+        )
+        has_tested_range = bool(
+            spec.tested_version_range is not None
+            or (type(expected_ranges) is int and expected_ranges > 0)
+        )
         violations: list[dict[str, str]] = []
         if _TIER_ORDER[spec.support_tier] > max_tier:
             violations.append(
@@ -189,7 +199,7 @@ def check(
         if (
             rules["require_tested_version_range"]
             and spec.distribution_name is not None
-            and spec.tested_version_range is None
+            and not has_tested_range
         ):
             violations.append(
                 {
@@ -214,17 +224,35 @@ def check(
                         "message": f"{failures} bundled CI compatibility observation(s) failed.",
                     }
                 )
-            if (
-                compatibility.get("status") == "incomplete"
-                and isinstance(coverage, dict)
-                and coverage.get("complete") is False
-            ):
+            if compatibility.get("status") == "failed":
+                violations.append(
+                    {
+                        "code": "compatibility-tests-failed",
+                        "message": (
+                            "The recorded compatibility matrix includes a failed endpoint test."
+                        ),
+                    }
+                )
+            if isinstance(coverage, dict) and coverage.get("complete") is False:
                 missing_cells = coverage.get("missing_cells", [])
                 violations.append(
                     {
                         "code": "compatibility-coverage-incomplete",
                         "message": (
                             f"{len(missing_cells)} expected CI compatibility cell(s) are missing."
+                        ),
+                    }
+                )
+            if (
+                isinstance(version_range_coverage, dict)
+                and version_range_coverage.get("complete") is False
+            ):
+                violations.append(
+                    {
+                        "code": "version-range-incomplete",
+                        "message": (
+                            f"{version_range_coverage.get('unverified_ranges', 0)} "
+                            "minimum/latest endpoint pair(s) are not verified."
                         ),
                     }
                 )
@@ -237,6 +265,8 @@ def check(
                 "installation_status": installation_status,
                 "support_tier": spec.support_tier,
                 "tested_version_range": spec.tested_version_range,
+                "version_range_evidence": compatibility.get("version_ranges", []),
+                "version_range_coverage": version_range_coverage,
                 "compatibility": {
                     "status": compatibility.get("status", "unknown"),
                     "successful_observations": successes,

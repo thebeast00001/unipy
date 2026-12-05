@@ -156,6 +156,70 @@ def test_policy_rejects_partial_v2_compatibility_coverage(
     assert codes == {"compatibility-coverage-incomplete"}
 
 
+def test_strict_policy_accepts_complete_endpoint_tested_range(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    monkeypatch.setattr(policy, "INTEGRATIONS", {"sample": spec(tier="core")})
+    monkeypatch.setattr(policy.metadata, "version", lambda _: "1.2.3")
+    monkeypatch.setattr(
+        policy,
+        "observations_for",
+        lambda _: {
+            "status": "published",
+            "observations": [{"outcome": "success"}, {"outcome": "success"}],
+            "version_ranges": [{"verified": True}],
+            "version_range_coverage": {
+                "expected_ranges": 1,
+                "verified_ranges": 1,
+                "unverified_ranges": 0,
+                "complete": True,
+            },
+        },
+    )
+    config = tmp_path / "pyproject.toml"
+    write_policy(config, 'profile = "strict"\n')
+
+    report = policy.check(["sample"], config_path=config)
+
+    assert report["status"] == "passed"
+    assert report["results"][0]["tested_version_range"] is None
+    assert report["results"][0]["version_range_evidence"] == [{"verified": True}]
+    assert report["results"][0]["version_range_coverage"]["complete"] is True
+    assert report["results"][0]["violations"] == []
+
+
+def test_strict_policy_flags_unverified_endpoint_pair(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    monkeypatch.setattr(policy, "INTEGRATIONS", {"sample": spec(tier="core")})
+    monkeypatch.setattr(policy.metadata, "version", lambda _: "1.2.3")
+    monkeypatch.setattr(
+        policy,
+        "observations_for",
+        lambda _: {
+            "status": "incomplete",
+            "observations": [{"outcome": "success"}],
+            "version_ranges": [{"verified": False}],
+            "version_range_coverage": {
+                "expected_ranges": 1,
+                "verified_ranges": 0,
+                "unverified_ranges": 1,
+                "complete": False,
+            },
+            "coverage": {"complete": True, "missing_cells": []},
+        },
+    )
+    config = tmp_path / "pyproject.toml"
+    write_policy(config, 'profile = "strict"\n')
+
+    report = policy.check(["sample"], config_path=config)
+
+    codes = {item["code"] for item in report["results"][0]["violations"]}
+    assert codes == {"version-range-incomplete"}
+
+
 def test_policy_cli_emits_json_and_returns_failure_status(
     monkeypatch: pytest.MonkeyPatch,
     capsys: pytest.CaptureFixture[str],

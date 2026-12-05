@@ -154,9 +154,22 @@ def passport(alias: str) -> dict[str, Any]:
                 "project_urls": project_urls,
             }
 
+    range_coverage = compatibility_data.get("version_range_coverage")
+    endpoint_ranges_verified = (
+        isinstance(range_coverage, dict) and range_coverage.get("complete") is True
+    )
+    endpoint_ranges_reported = (
+        isinstance(range_coverage, dict)
+        and type(range_coverage.get("expected_ranges")) is int
+        and range_coverage["expected_ranges"] > 0
+    )
     tested_range_status = (
         "not-applicable"
         if spec.distribution_name is None
+        else "endpoint-tested"
+        if endpoint_ranges_verified
+        else "endpoint-incomplete"
+        if endpoint_ranges_reported
         else "recorded"
         if spec.tested_version_range is not None
         else "not-recorded"
@@ -168,6 +181,8 @@ def passport(alias: str) -> dict[str, Any]:
         data_gaps.append("published-compatibility-observations")
     if compatibility_data["status"] == "incomplete":
         data_gaps.append("incomplete-compatibility-observations")
+    if compatibility_data["status"] == "failed":
+        data_gaps.append("failed-compatibility-observations")
     if compatibility_data["status"] == "invalid":
         data_gaps.append("invalid-compatibility-manifest")
     elif compatibility_data["status"] == "missing":
@@ -175,9 +190,10 @@ def passport(alias: str) -> dict[str, Any]:
     if not capability_names:
         data_gaps.append("alternatives")
     if spec.distribution_name is not None:
+        if not endpoint_ranges_verified and spec.tested_version_range is None:
+            data_gaps.append("tested-version-range")
         data_gaps.extend(
             (
-                "tested-version-range",
                 "wheel-availability",
                 "security-findings",
                 "provenance-verification",
@@ -221,6 +237,8 @@ def passport(alias: str) -> dict[str, Any]:
                 if spec.distribution_name is None
                 else "incomplete"
                 if compatibility_data["status"] == "incomplete"
+                else "failed"
+                if compatibility_data["status"] == "failed"
                 else "observed"
                 if has_compatibility_observations
                 else compatibility_data["status"]
@@ -234,6 +252,8 @@ def passport(alias: str) -> dict[str, Any]:
             "ci_observations_generated_at": compatibility_data["generated_at"],
             "ci_observations_coverage": compatibility_data.get("coverage"),
             "ci_manifest_coverage": compatibility_data.get("manifest_coverage"),
+            "ci_version_ranges": compatibility_data.get("version_ranges"),
+            "ci_version_range_coverage": range_coverage,
         },
         "security": {
             "status": "links-available" if advisory_links else "not-applicable",

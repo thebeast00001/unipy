@@ -125,6 +125,24 @@ def _terminal_text(value: object) -> str:
     return rendered
 
 
+def _tested_range_text(value: object, coverage: object) -> str:
+    """Summarize the tested range without implying intermediate-version coverage."""
+    if isinstance(value, str) and value:
+        return value
+    if (
+        isinstance(coverage, dict)
+        and type(coverage.get("expected_ranges")) is int
+        and coverage["expected_ranges"] > 0
+    ):
+        status = "verified" if coverage.get("complete") is True else "incomplete"
+        return (
+            f"{status}: {coverage.get('verified_ranges', 0)}/"
+            f"{coverage['expected_ranges']} minimum/latest endpoint pairs; "
+            "intermediate versions are not exhaustive"
+        )
+    return "not recorded"
+
+
 def _name_notes(spec: IntegrationSpec, distribution_mismatch: bool) -> list[str]:
     module_root = spec.module_name.split(".")[0]
     notes: list[str] = []
@@ -1123,7 +1141,14 @@ def _explain(args: argparse.Namespace) -> int:
         print(f"Installed: {payload['installation_status']}")
         if payload["installed_version"]:
             print(f"Installed version: {payload['installed_version']}")
-        print(f"Tested version range: {spec.tested_version_range or 'not recorded'}")
+        print(
+            "Tested version range: "
+            + _terminal_text(
+                _tested_range_text(
+                    payload["tested_version_range"], payload["ci_version_range_coverage"]
+                )
+            )
+        )
         print(f"Tested version status: {payload['tested_version_status']}")
         print(f"Python: {spec.python_note}")
         print(f"Platforms: {spec.platform_note}")
@@ -1253,7 +1278,13 @@ def _passport(args: argparse.Namespace) -> int:
         )
     )
     print(
-        f"  Tested range: {_terminal_text(compatibility['tested_version_range'] or 'not recorded')}"
+        "  Tested range: "
+        + _terminal_text(
+            _tested_range_text(
+                compatibility["tested_version_range"],
+                compatibility.get("ci_version_range_coverage"),
+            )
+        )
     )
     print(f"  Compatibility evidence: {_terminal_text(compatibility['ci_observations_status'])}")
     print(f"  Python: {_terminal_text(compatibility['python_note'])}")

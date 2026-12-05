@@ -13,6 +13,7 @@ from importlib import metadata
 from importlib.metadata import PackageNotFoundError
 from typing import Any
 
+from ._compatibility import observations_for
 from ._errors import MissingIntegrationError
 from ._loader import load_spec
 from ._registry import INTEGRATIONS, IntegrationSpec
@@ -66,10 +67,28 @@ def _installed_version(spec: IntegrationSpec) -> tuple[str | None, str]:
 def integration_report(spec: IntegrationSpec) -> dict[str, Any]:
     """Create a JSON-serializable, import-free report for one integration."""
     installed_version, installation_status = _installed_version(spec)
+    compatibility = (
+        observations_for(spec.alias)
+        if spec.distribution_name is not None
+        else {"status": "not-applicable", "observations": []}
+    )
+    range_coverage = compatibility.get("version_range_coverage")
+    endpoint_range_verified = (
+        isinstance(range_coverage, dict) and range_coverage.get("complete") is True
+    )
+    endpoint_range_reported = (
+        isinstance(range_coverage, dict)
+        and type(range_coverage.get("expected_ranges")) is int
+        and range_coverage["expected_ranges"] > 0
+    )
     if spec.distribution_name is None:
         version_status = "not-applicable"
     elif installed_version is None:
         version_status = "not-installed"
+    elif endpoint_range_verified:
+        version_status = "endpoint-range-tested"
+    elif endpoint_range_reported:
+        version_status = "endpoint-range-incomplete"
     elif spec.tested_version_range is None:
         version_status = "no-tested-range-recorded"
     elif spec.tested_version_range.startswith("==") and not any(
@@ -107,6 +126,11 @@ def integration_report(spec: IntegrationSpec) -> dict[str, Any]:
         "installed_version": installed_version,
         "tested_version_range": spec.tested_version_range,
         "tested_version_status": version_status,
+        "ci_observations_status": compatibility.get("status", "unknown"),
+        "ci_observations": compatibility.get("observations", []),
+        "ci_observations_coverage": compatibility.get("coverage"),
+        "ci_version_ranges": compatibility.get("version_ranges", []),
+        "ci_version_range_coverage": range_coverage,
         "import_name_differs_from_distribution": mismatch,
         "python_note": spec.python_note,
         "platform_note": spec.platform_note,
@@ -396,7 +420,12 @@ def doctor_report(health_manager: str | None = None) -> dict[str, Any]:
         "missing": sum(item["installation_status"] == "not-installed" for item in integrations),
         "experimental": sum(item["support_tier"] == "experimental" for item in integrations),
         "tested_ranges_unrecorded": sum(
-            item["distribution"] is not None and item["tested_version_range"] is None
+            item["distribution"] is not None
+            and item["tested_version_range"] is None
+            and not (
+                isinstance(item["ci_version_range_coverage"], dict)
+                and item["ci_version_range_coverage"].get("complete") is True
+            )
             for item in integrations
         ),
     }
@@ -406,8 +435,9 @@ def doctor_report(health_manager: str | None = None) -> dict[str, Any]:
         "summary": summary,
         "integrations": integrations,
         "version_range_note": (
-            "The current CI configuration installs unpinned upstream versions; "
-            "AnshPy does not yet publish tested version ranges."
+            "CI checks each configured minimum and the latest compatible upstream "
+            "release. These are endpoint tests; intermediate package versions are "
+            "not exhaustively tested."
         ),
     }
     if health_manager is not None:

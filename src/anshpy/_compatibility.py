@@ -13,6 +13,7 @@ from ._registry import INTEGRATIONS
 
 _SCHEMA_V1 = "anshpy.compatibility/v1"
 _SCHEMA_V2 = "anshpy.compatibility/v2"
+_SCHEMA_V3 = "anshpy.compatibility/v3"
 _MAX_MANIFEST_BYTES = 10_000_000
 _MANIFEST_PATH = Path(__file__).with_name("_compatibility.json")
 _RESULT_FIELDS = {
@@ -28,8 +29,27 @@ _RESULT_FIELDS = {
     "source_revision",
     "workflow_run",
 }
+_VERSIONED_RESULT_FIELDS = {
+    "schema_version",
+    "alias",
+    "distribution",
+    "installed_version",
+    "python_version",
+    "platform",
+    "version_track",
+    "requested_version",
+    "outcome",
+    "observed_at",
+    "source_revision",
+    "workflow_run",
+}
 _SUMMARY_FIELDS = {"total", "passed", "failed", "cancelled", "unknown"}
 _V2_SUMMARY_FIELDS = _SUMMARY_FIELDS | {"expected", "missing"}
+_V3_SUMMARY_FIELDS = _V2_SUMMARY_FIELDS | {
+    "expected_ranges",
+    "verified_ranges",
+    "unverified_ranges",
+}
 _OUTCOMES = {"success", "failure", "cancelled", "unknown"}
 
 
@@ -58,15 +78,22 @@ def _timestamp(value: object, *, field: str) -> str:
 
 def _validate_expected_matrix(
     value: object,
-) -> tuple[dict[str, Any], builtins.list[dict[str, str]]]:
-    if not isinstance(value, dict) or value.keys() != {
-        "schema",
-        "extras",
-        "platforms",
-        "python_versions",
-    }:
+) -> tuple[dict[str, Any], builtins.list[dict[str, Any]]]:
+    if not isinstance(value, dict):
         raise ValueError("compatibility manifest has an invalid expected matrix")
-    if value.get("schema") != "anshpy.compatibility-matrix/v1":
+    matrix_schema = value.get("schema")
+    versioned = matrix_schema == "anshpy.compatibility-matrix/v2"
+    expected_fields = (
+        {"schema", "extras", "platforms", "python_versions", "version_tracks"}
+        if versioned
+        else {"schema", "extras", "platforms", "python_versions"}
+    )
+    if value.keys() != expected_fields:
+        raise ValueError("compatibility manifest has an invalid expected matrix field set")
+    if matrix_schema not in {
+        "anshpy.compatibility-matrix/v1",
+        "anshpy.compatibility-matrix/v2",
+    }:
         raise ValueError("compatibility manifest has an unsupported expected matrix schema")
     raw_extras = value.get("extras")
     if not isinstance(raw_extras, dict) or not raw_extras or len(raw_extras) > 100:
@@ -77,16 +104,30 @@ def _validate_expected_matrix(
     for extra, raw_record in raw_extras.items():
         if (
             not isinstance(extra, str)
-            or not extra
+            or re.fullmatch(r"[A-Za-z0-9_.-]+", extra) is None
             or not isinstance(raw_record, dict)
-            or raw_record.keys() != {"alias", "distribution"}
+            or raw_record.keys()
+            != (
+                {"alias", "distribution", "minimum_version"}
+                if versioned
+                else {"alias", "distribution"}
+            )
         ):
             raise ValueError("compatibility manifest has an invalid expected integration")
         alias = raw_record.get("alias")
         distribution = raw_record.get("distribution")
+        minimum_version = raw_record.get("minimum_version")
         if (
             not isinstance(alias, str)
             or not isinstance(distribution, str)
+            or (
+                versioned
+                and (
+                    not isinstance(minimum_version, str)
+                    or re.fullmatch(r"[0-9]{1,9}(?:\.[0-9]{1,9}){1,3}", minimum_version)
+                    is None
+                )
+            )
         ):
             raise ValueError(
                 "compatibility manifest has an unknown or mismatched expected integration"
@@ -102,6 +143,8 @@ def _validate_expected_matrix(
                 "compatibility manifest has an unknown or mismatched expected integration"
             )
         extras[extra] = {"alias": alias, "distribution": distribution}
+        if versioned and isinstance(minimum_version, str):
+            extras[extra]["minimum_version"] = minimum_version
         seen_aliases.add(alias)
         seen_distributions.add(distribution.casefold())
 
@@ -119,48 +162,132 @@ def _validate_expected_matrix(
 
     platforms = dimension("platforms", r"[A-Za-z0-9_.-]+")
     python_versions = dimension("python_versions", r"\d+\.\d+")
-    if len(extras) * len(platforms) * len(python_versions) > 1_000:
+    version_tracks: list[str] = []
+    if versioned:
+        version_tracks = dimension("version_tracks", r"[a-z]+")
+        if version_tracks != ["minimum", "latest"]:
+            raise ValueError("compatibility manifest has invalid expected version tracks")
+    multiplier = len(version_tracks) if versioned else 1
+    if len(extras) * len(platforms) * len(python_versions) * multiplier > 1_000:
         raise ValueError("compatibility manifest expected matrix exceeds 1,000 cells")
     matrix = {
-        "schema": "anshpy.compatibility-matrix/v1",
+        "schema": matrix_schema,
         "extras": extras,
         "platforms": platforms,
         "python_versions": python_versions,
     }
+    if versioned:
+        matrix["version_tracks"] = version_tracks
     cells = [
         {
+            "extra": extra,
             "alias": record["alias"],
             "distribution": record["distribution"],
             "platform": platform,
             "python_version": python_version,
+            **(
+                {
+                    "version_track": track,
+                    "requested_version": (
+                        record["minimum_version"] if track == "minimum" else None
+                    ),
+                }
+                if versioned
+                else {}
+            ),
         }
-        for record in extras.values()
+        for extra, record in extras.items()
         for platform in platforms
         for python_version in python_versions
+        for track in (version_tracks if versioned else [""])
     ]
-    cells.sort(key=lambda cell: (cell["alias"], cell["platform"], cell["python_version"]))
+    cells.sort(
+        key=lambda cell: (
+            cell["alias"],
+            cell["platform"],
+            cell["python_version"],
+            cell.get("version_track", ""),
+        )
+    )
     return matrix, cells
+
+
+def _derive_version_evidence(
+    expected_matrix: dict[str, Any], results: builtins.list[dict[str, Any]]
+) -> builtins.list[dict[str, Any]]:
+    records_by_identity = {
+        (row["alias"], row["platform"], row["python_version"], row["version_track"]): row
+        for row in results
+    }
+    evidence: builtins.list[dict[str, Any]] = []
+    for integration in expected_matrix["extras"].values():
+        alias = integration["alias"]
+        distribution = integration["distribution"]
+        minimum_version = integration["minimum_version"]
+        for platform in expected_matrix["platforms"]:
+            for python_version in expected_matrix["python_versions"]:
+                identity = (alias, platform, python_version)
+                minimum_record = records_by_identity.get((*identity, "minimum"))
+                latest_record = records_by_identity.get((*identity, "latest"))
+                minimum_installed = minimum_record["installed_version"] if minimum_record else None
+                latest_installed = latest_record["installed_version"] if latest_record else None
+                verified = bool(
+                    minimum_record
+                    and latest_record
+                    and minimum_record["outcome"] == "success"
+                    and latest_record["outcome"] == "success"
+                    and minimum_installed == minimum_version
+                    and _version_at_least(latest_installed, minimum_version)
+                )
+                evidence.append(
+                    {
+                        "alias": alias,
+                        "distribution": distribution,
+                        "platform": platform,
+                        "python_version": python_version,
+                        "minimum_requested_version": minimum_version,
+                        "minimum_installed_version": minimum_installed,
+                        "minimum_outcome": (
+                            minimum_record["outcome"] if minimum_record else "missing"
+                        ),
+                        "latest_installed_version": latest_installed,
+                        "latest_outcome": latest_record["outcome"] if latest_record else "missing",
+                        "verified": verified,
+                    }
+                )
+    evidence.sort(key=lambda row: (row["alias"], row["platform"], row["python_version"]))
+    return evidence
+
+
+def _version_at_least(version: object, minimum: str) -> bool:
+    """Compare bounded numeric releases without adding a runtime dependency."""
+    if not isinstance(version, str) or re.fullmatch(
+        r"[0-9]{1,9}(?:\.[0-9]{1,9}){1,3}", version
+    ) is None:
+        return False
+    installed_parts = [int(part) for part in version.split(".")]
+    minimum_parts = [int(part) for part in minimum.split(".")]
+    width = max(len(installed_parts), len(minimum_parts))
+    installed_parts.extend([0] * (width - len(installed_parts)))
+    minimum_parts.extend([0] * (width - len(minimum_parts)))
+    return installed_parts >= minimum_parts
 
 
 def _validate_manifest(payload: object) -> dict[str, Any]:
     if not isinstance(payload, dict):
         raise ValueError("compatibility manifest must be a JSON object")
     version = payload.get("schema_version")
-    if type(version) is not int or version not in {1, 2}:
+    if type(version) is not int or version not in {1, 2, 3}:
         raise ValueError("unsupported compatibility manifest version")
-    schema = _SCHEMA_V1 if version == 1 else _SCHEMA_V2
+    schema = {1: _SCHEMA_V1, 2: _SCHEMA_V2, 3: _SCHEMA_V3}[version]
+    basic_fields = {"schema", "schema_version", "generated_at", "results", "summary"}
+    extended_fields = basic_fields | {"expected_matrix", "coverage"}
     required = (
-        {"schema", "schema_version", "generated_at", "results", "summary"}
+        basic_fields
         if version == 1
-        else {
-            "schema",
-            "schema_version",
-            "generated_at",
-            "expected_matrix",
-            "coverage",
-            "results",
-            "summary",
-        }
+        else extended_fields
+        if version == 2
+        else extended_fields | {"version_range_coverage", "version_evidence"}
     )
     if payload.keys() != required:
         raise ValueError("compatibility manifest has an unexpected field set")
@@ -168,12 +295,23 @@ def _validate_manifest(payload: object) -> dict[str, Any]:
         raise ValueError("unsupported compatibility manifest schema")
 
     expected_matrix: dict[str, Any] | None = None
-    expected_cells: builtins.list[dict[str, str]] | None = None
-    expected_by_identity: dict[tuple[str, str, str], dict[str, str]] = {}
-    if version == 2:
+    expected_cells: builtins.list[dict[str, Any]] | None = None
+    versioned_records = version == 3
+    expected_by_identity: dict[tuple[str, ...], dict[str, Any]] = {}
+    if version in {2, 3}:
         expected_matrix, expected_cells = _validate_expected_matrix(payload["expected_matrix"])
+        expected_matrix_versioned = expected_matrix["schema"] == "anshpy.compatibility-matrix/v2"
+        if expected_matrix_versioned != versioned_records:
+            raise ValueError("compatibility manifest schema does not match its expected matrix")
         expected_by_identity = {
-            (cell["alias"], cell["platform"], cell["python_version"]): cell
+            (
+                cell["alias"],
+                cell["platform"],
+                cell["python_version"],
+                cell["version_track"],
+            )
+            if versioned_records
+            else (cell["alias"], cell["platform"], cell["python_version"]): cell
             for cell in expected_cells
         }
 
@@ -186,12 +324,17 @@ def _validate_manifest(payload: object) -> dict[str, Any]:
     elif raw_results:
         raise ValueError("compatibility manifest with results must include generated_at")
 
+    result_fields = _VERSIONED_RESULT_FIELDS if versioned_records else _RESULT_FIELDS
+    record_schema_version = 2 if versioned_records else 1
     results: builtins.list[dict[str, Any]] = []
-    identities: set[tuple[str, str, str]] = set()
+    identities: set[tuple[str, ...]] = set()
     for position, raw_record in enumerate(raw_results):
-        if not isinstance(raw_record, dict) or raw_record.keys() != _RESULT_FIELDS:
+        if not isinstance(raw_record, dict) or raw_record.keys() != result_fields:
             raise ValueError(f"compatibility record {position} has an invalid field set")
-        if type(raw_record.get("schema_version")) is not int or raw_record["schema_version"] != 1:
+        if (
+            type(raw_record.get("schema_version")) is not int
+            or raw_record["schema_version"] != record_schema_version
+        ):
             raise ValueError(f"compatibility record {position} has an unsupported version")
         alias = raw_record.get("alias")
         if not isinstance(alias, str) or alias not in INTEGRATIONS:
@@ -202,14 +345,31 @@ def _validate_manifest(payload: object) -> dict[str, Any]:
         for field in ("python_version", "platform", "outcome"):
             if not isinstance(raw_record.get(field), str) or not raw_record[field].strip():
                 raise ValueError(f"compatibility record {position} has invalid {field!r}")
-        if re.fullmatch(r"\d+\.\d+", raw_record["python_version"]) is None:
+        if re.fullmatch(r"[0-9]+\.[0-9]+", raw_record["python_version"]) is None:
             raise ValueError(f"compatibility record {position} has an invalid Python version")
         if raw_record["outcome"] not in _OUTCOMES:
             raise ValueError(f"compatibility record {position} has an invalid outcome")
         for field in ("installed_version", "tested_version_range"):
-            value = raw_record.get(field)
+            if field not in raw_record:
+                continue
+            value = raw_record[field]
             if value is not None and (not isinstance(value, str) or not value.strip()):
                 raise ValueError(f"compatibility record {position} has invalid {field!r}")
+        if versioned_records:
+            track = raw_record.get("version_track")
+            requested_version = raw_record.get("requested_version")
+            if track not in {"minimum", "latest"}:
+                raise ValueError(f"compatibility record {position} has an invalid version track")
+            if requested_version is not None and (
+                not isinstance(requested_version, str) or not requested_version.strip()
+            ):
+                raise ValueError(
+                    f"compatibility record {position} has an invalid requested version"
+                )
+            if raw_record["outcome"] == "success" and raw_record["installed_version"] is None:
+                raise ValueError(
+                    f"Successful compatibility record {position} has no installed version"
+                )
         _timestamp(raw_record.get("observed_at"), field="observed_at")
         revision = raw_record.get("source_revision")
         if revision is not None and (
@@ -221,56 +381,107 @@ def _validate_manifest(payload: object) -> dict[str, Any]:
             not isinstance(workflow_run, str) or not workflow_run.strip() or len(workflow_run) > 200
         ):
             raise ValueError(f"compatibility record {position} has an invalid workflow run")
-        identity = (alias, raw_record["platform"], raw_record["python_version"])
-        if version == 2:
+        identity = (
+            (
+                alias,
+                raw_record["platform"],
+                raw_record["python_version"],
+                raw_record["version_track"],
+            )
+            if versioned_records
+            else (alias, raw_record["platform"], raw_record["python_version"])
+        )
+        if version in {2, 3}:
             expected_cell = expected_by_identity.get(identity)
             if expected_cell is None:
                 raise ValueError(f"compatibility record {position} is outside the expected matrix")
             if raw_record["distribution"] != expected_cell["distribution"]:
                 raise ValueError(f"compatibility record {position} has an unexpected distribution")
+            if versioned_records:
+                if raw_record["requested_version"] != expected_cell["requested_version"]:
+                    raise ValueError(
+                        f"compatibility record {position} has an unexpected requested version"
+                    )
+                if (
+                    raw_record["version_track"] == "minimum"
+                    and raw_record["outcome"] == "success"
+                    and raw_record["installed_version"] != expected_cell["requested_version"]
+                ):
+                    raise ValueError("minimum compatibility record did not install its exact floor")
+                if raw_record["version_track"] == "latest" and raw_record["outcome"] == "success":
+                    minimum_cell = expected_by_identity.get(
+                        (alias, raw_record["platform"], raw_record["python_version"], "minimum")
+                    )
+                    minimum_version = (
+                        minimum_cell["requested_version"] if minimum_cell is not None else None
+                    )
+                    if not isinstance(minimum_version, str) or not _version_at_least(
+                        raw_record["installed_version"], minimum_version
+                    ):
+                        raise ValueError(
+                            "latest compatibility record is below its configured floor"
+                        )
         if identity in identities:
             raise ValueError(f"compatibility manifest contains duplicate observation {identity!r}")
         identities.add(identity)
         results.append(raw_record)
 
     summary = payload.get("summary")
-    summary_fields = _SUMMARY_FIELDS if version == 1 else _V2_SUMMARY_FIELDS
+    summary_fields = (
+        _SUMMARY_FIELDS
+        if version == 1
+        else _V2_SUMMARY_FIELDS
+        if version == 2
+        else _V3_SUMMARY_FIELDS
+    )
     if not isinstance(summary, dict) or summary.keys() != summary_fields:
         raise ValueError("compatibility manifest summary has an invalid field set")
-    expected_summary = {
+    expected_summary: dict[str, int] = {
         "total": len(results),
         "passed": sum(row["outcome"] == "success" for row in results),
         "failed": sum(row["outcome"] == "failure" for row in results),
         "cancelled": sum(row["outcome"] == "cancelled" for row in results),
         "unknown": sum(row["outcome"] == "unknown" for row in results),
     }
-    if version == 2 and expected_cells is not None:
+    if version in {2, 3} and expected_cells is not None:
         expected_summary["expected"] = len(expected_cells)
         expected_summary["missing"] = len(expected_cells) - len(results)
-    if any(type(summary.get(key)) is not int for key in expected_summary) or summary != (
-        expected_summary
-    ):
-        raise ValueError("compatibility manifest summary does not match its records")
-    validated = {
+
+    validated: dict[str, Any] = {
         "schema": schema,
         "schema_version": version,
         "generated_at": generated_at,
         "results": results,
-        "summary": expected_summary,
     }
-    if version == 2 and expected_matrix is not None and expected_cells is not None:
+    if version in {2, 3} and expected_matrix is not None and expected_cells is not None:
         observed_identities = {
-            (row["alias"], row["platform"], row["python_version"]) for row in results
+            (
+                (row["alias"], row["platform"], row["python_version"], row["version_track"])
+                if versioned_records
+                else (row["alias"], row["platform"], row["python_version"])
+            )
+            for row in results
         }
         missing_cells = [
-            {
+            dict(cell)
+            if versioned_records
+            else {
                 "alias": cell["alias"],
                 "distribution": cell["distribution"],
                 "platform": cell["platform"],
                 "python_version": cell["python_version"],
             }
             for cell in expected_cells
-            if (cell["alias"], cell["platform"], cell["python_version"])
+            if (
+                (
+                    cell["alias"],
+                    cell["platform"],
+                    cell["python_version"],
+                    cell["version_track"],
+                )
+                if versioned_records
+                else (cell["alias"], cell["platform"], cell["python_version"])
+            )
             not in observed_identities
         ]
         expected_coverage = {
@@ -290,8 +501,69 @@ def _validate_manifest(payload: object) -> dict[str, Any]:
             or coverage != expected_coverage
         ):
             raise ValueError("compatibility manifest coverage does not match its records")
+        expected_summary["expected"] = len(expected_cells)
+        expected_summary["missing"] = len(missing_cells)
         validated["expected_matrix"] = expected_matrix
         validated["coverage"] = expected_coverage
+        if versioned_records:
+            evidence = _derive_version_evidence(expected_matrix, results)
+            supplied_evidence = payload["version_evidence"]
+            evidence_fields = {
+                "alias",
+                "distribution",
+                "platform",
+                "python_version",
+                "minimum_requested_version",
+                "minimum_installed_version",
+                "minimum_outcome",
+                "latest_installed_version",
+                "latest_outcome",
+                "verified",
+            }
+            if (
+                not isinstance(supplied_evidence, builtins.list)
+                or len(supplied_evidence) != len(evidence)
+                or any(
+                    not isinstance(item, dict)
+                    or item.keys() != evidence_fields
+                    or type(item.get("verified")) is not bool
+                    for item in supplied_evidence
+                )
+                or supplied_evidence != evidence
+            ):
+                raise ValueError("compatibility version evidence does not match its result records")
+            verified_ranges = sum(item["verified"] for item in evidence)
+            expected_range_coverage = {
+                "expected_ranges": len(evidence),
+                "verified_ranges": verified_ranges,
+                "unverified_ranges": len(evidence) - verified_ranges,
+                "complete": bool(evidence) and verified_ranges == len(evidence),
+                "semantics": "minimum-and-latest-endpoints-tested",
+                "intermediate_versions_exhaustively_tested": False,
+            }
+            range_coverage = payload["version_range_coverage"]
+            if (
+                not isinstance(range_coverage, dict)
+                or range_coverage.keys() != expected_range_coverage.keys()
+                or type(range_coverage.get("expected_ranges")) is not int
+                or type(range_coverage.get("verified_ranges")) is not int
+                or type(range_coverage.get("unverified_ranges")) is not int
+                or type(range_coverage.get("complete")) is not bool
+                or type(range_coverage.get("intermediate_versions_exhaustively_tested")) is not bool
+                or range_coverage != expected_range_coverage
+            ):
+                raise ValueError("compatibility version-range coverage does not match its records")
+            expected_summary["expected_ranges"] = len(evidence)
+            expected_summary["verified_ranges"] = verified_ranges
+            expected_summary["unverified_ranges"] = len(evidence) - verified_ranges
+            validated["version_evidence"] = evidence
+            validated["version_range_coverage"] = expected_range_coverage
+
+    if any(type(summary.get(key)) is not int for key in expected_summary) or summary != (
+        expected_summary
+    ):
+        raise ValueError("compatibility manifest summary does not match its records")
+    validated["summary"] = expected_summary
     return validated
 
 
@@ -311,7 +583,14 @@ def _read_manifest() -> dict[str, Any]:
         raise ValueError(f"compatibility manifest is invalid JSON: {error}") from error
     validated = _validate_manifest(payload)
     validated["status"] = "published" if validated["results"] else "not-published"
-    if validated["schema_version"] == 2 and not validated["coverage"]["complete"]:
+    if validated["schema_version"] == 3:
+        if validated["summary"]["failed"]:
+            validated["status"] = "failed"
+        elif not validated["coverage"]["complete"] or not validated[
+            "version_range_coverage"
+        ]["complete"]:
+            validated["status"] = "incomplete"
+    elif validated["schema_version"] == 2 and not validated["coverage"]["complete"]:
         validated["status"] = "incomplete"
     return validated
 
@@ -334,44 +613,108 @@ def observations_for(alias: str) -> dict[str, Any]:
         "generated_at": manifest["generated_at"],
         "observations": observations,
     }
-    if manifest.get("schema_version") == 2:
+    if manifest.get("schema_version") in {2, 3}:
+        versioned = manifest.get("schema_version") == 3
         expected_cells = [
             {
+                "extra": extra,
                 "alias": item["alias"],
                 "distribution": item["distribution"],
                 "platform": platform,
                 "python_version": python_version,
+                **(
+                    {
+                        "version_track": track,
+                        "requested_version": (
+                            item["minimum_version"] if track == "minimum" else None
+                        ),
+                    }
+                    if versioned
+                    else {}
+                ),
             }
-            for item in manifest["expected_matrix"]["extras"].values()
+            for extra, item in manifest["expected_matrix"]["extras"].items()
             if item["alias"] == alias
             for platform in manifest["expected_matrix"]["platforms"]
             for python_version in manifest["expected_matrix"]["python_versions"]
+            for track in (
+                manifest["expected_matrix"]["version_tracks"] if versioned else [""]
+            )
         ]
         expected_cells.sort(
-            key=lambda cell: (cell["alias"], cell["platform"], cell["python_version"])
+            key=lambda cell: (
+                cell["alias"],
+                cell["platform"],
+                cell["python_version"],
+                cell.get("version_track", ""),
+            )
         )
         observed_identities = {
-            (row["alias"], row["platform"], row["python_version"])
+            (
+                (row["alias"], row["platform"], row["python_version"], row["version_track"])
+                if versioned
+                else (row["alias"], row["platform"], row["python_version"])
+            )
             for row in observations
         }
         missing_cells = [
             cell
+            if versioned
+            else {
+                "alias": cell["alias"],
+                "distribution": cell["distribution"],
+                "platform": cell["platform"],
+                "python_version": cell["python_version"],
+            }
             for cell in expected_cells
-            if (cell["alias"], cell["platform"], cell["python_version"])
+            if (
+                (
+                    cell["alias"],
+                    cell["platform"],
+                    cell["python_version"],
+                    cell["version_track"],
+                )
+                if versioned
+                else (cell["alias"], cell["platform"], cell["python_version"])
+            )
             not in observed_identities
         ]
-        result["coverage"] = {
+        coverage = {
             "expected_cells": len(expected_cells),
             "observed_cells": len(observations),
             "missing_cells": missing_cells,
             "complete": bool(expected_cells) and not missing_cells,
         }
+        result["coverage"] = coverage
         result["manifest_coverage"] = manifest["coverage"]
         result["manifest_status"] = manifest["status"]
+        if versioned:
+            version_ranges = [
+                item
+                for item in manifest["version_evidence"]
+                if item["alias"] == alias
+            ]
+            verified_ranges = sum(item["verified"] for item in version_ranges)
+            range_coverage = {
+                "expected_ranges": len(version_ranges),
+                "verified_ranges": verified_ranges,
+                "unverified_ranges": len(version_ranges) - verified_ranges,
+                "complete": bool(version_ranges) and verified_ranges == len(version_ranges),
+                "semantics": "minimum-and-latest-endpoints-tested",
+                "intermediate_versions_exhaustively_tested": False,
+            }
+            result["version_ranges"] = version_ranges
+            result["version_range_coverage"] = range_coverage
         if not expected_cells:
             result["status"] = "not-observed"
+        elif versioned and any(row["outcome"] == "failure" for row in observations):
+            result["status"] = "failed"
         elif missing_cells:
             result["status"] = "incomplete"
+        elif versioned and not result["version_range_coverage"]["complete"]:
+            result["status"] = "incomplete"
+        elif versioned and any(row["outcome"] != "success" for row in observations):
+            result["status"] = "failed"
         else:
             result["status"] = "published"
     elif status == "published" and not observations:

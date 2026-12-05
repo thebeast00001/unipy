@@ -62,7 +62,7 @@ jobs:
         run: echo "matrix=$(python -m scripts.compatibility_matrix)" >> "$GITHUB_OUTPUT"
 
   integrations:
-    name: ${{ matrix.extra }} / ${{ matrix.os }} / Python ${{ matrix.python-version }}
+    name: ${{ matrix.extra }} / ${{ matrix.version-track }} / ${{ matrix.os }} / Python ${{ matrix.python-version }}
     runs-on: ${{ matrix.os }}
     needs: compatibility-matrix
     strategy:
@@ -73,8 +73,14 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
-      - name: Install one optional integration
-        run: python -m pip install -e ".[test,${{ matrix.extra }}]"
+      - name: Install AnshPy test dependencies
+        run: python -m pip install -e ".[test]"
+      - name: Install the requested package version track
+        env:
+          MATRIX_EXTRA: ${{ matrix.extra }}
+          MATRIX_VERSION_TRACK: ${{ matrix.version-track }}
+          MATRIX_TARGET_VERSION: ${{ matrix.target-version }}
+        run: python -m scripts.install_compatibility_package
       - name: Run tests
         run: python -m pytest
       - name: Record compatibility result
@@ -83,13 +89,15 @@ jobs:
           MATRIX_EXTRA: ${{ matrix.extra }}
           MATRIX_OS: ${{ matrix.os }}
           MATRIX_PYTHON: ${{ matrix.python-version }}
+          MATRIX_VERSION_TRACK: ${{ matrix.version-track }}
+          MATRIX_TARGET_VERSION: ${{ matrix.target-version }}
           CI_STATUS: ${{ job.status }}
         run: python -m scripts.record_ci_result
       - name: Upload compatibility result
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: integration-result-${{ matrix.extra }}-${{ matrix.os }}-py${{ matrix.python-version }}
+          name: integration-result-${{ matrix.extra }}-${{ matrix.os }}-py${{ matrix.python-version }}-${{ matrix.version-track }}
           path: compatibility-results/*.json
           if-no-files-found: error
 
@@ -153,7 +161,7 @@ jobs:
           python -m venv .wheel-venv
           . .wheel-venv/bin/activate
           python -m pip install --no-deps dist/*.whl
-          python -c "import importlib.resources as resources; import json, sys, anshpy; from anshpy import _compatibility; assert not any(name in sys.modules for name in ('numpy', 'pandas', 'requests')); assert {'np', 'pd', 'requests'} <= set(dir(anshpy)); data=json.loads(resources.files('anshpy').joinpath('_compatibility.json').read_text()); manifest=_compatibility._read_manifest(); assert data['schema'] == 'anshpy.compatibility/v2'; assert data['coverage']['complete']; assert manifest['status'] == 'published'; assert manifest['summary']['total'] == data['coverage']['expected_cells']"
+          python -c "import importlib.resources as resources; import json, sys, anshpy; from anshpy import _compatibility; assert not any(name in sys.modules for name in ('numpy', 'pandas', 'requests')); assert {'np', 'pd', 'requests'} <= set(dir(anshpy)); data=json.loads(resources.files('anshpy').joinpath('_compatibility.json').read_text()); manifest=_compatibility._read_manifest(); assert data['schema'] == 'anshpy.compatibility/v3'; assert data['coverage']['complete']; assert data['version_range_coverage']['complete']; assert manifest['status'] == 'published'; assert manifest['summary']['total'] == data['coverage']['expected_cells']; assert manifest['summary']['verified_ranges'] == data['version_range_coverage']['expected_ranges']"
       - name: Upload package distributions
         uses: actions/upload-artifact@v4
         with:

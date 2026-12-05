@@ -35,11 +35,11 @@ marked `core`.
 | 19 | Read-only dependency health checks delegated to pip/uv | Implemented |
 | 20 | Install plans for a chosen package set, without execution | Implemented |
 
-Version reporting is present, but current CI installs unpinned upstream
-versions and does not publish tested ranges. `doctor` reports installed
-versions and clearly marks comparisons as unavailable until CI evidence is
-recorded. Platform and wheel notes are catalog guidance, not live package-index
-queries.
+CI compatibility evidence now tests each curated integration's configured
+minimum and pip's latest compatible version across the supported Python and
+platform matrix. `doctor` reports both endpoints and calls out incomplete
+proof. Versions between endpoints are not exhaustively tested. Platform and
+wheel notes are catalog guidance, not live package-index queries.
 
 ## Later
 
@@ -67,12 +67,12 @@ been deprecated.
 ## Boundaries
 
 The compatibility workflow expands a checked-in matrix across three curated
-integrations, three operating systems, and Python 3.11–3.14. Each CI cell
-records the installed package version, Python version, runner label, source
-revision, workflow run, and test outcome. The dashboard validates all expected
-cells and displays missing ones; only complete matrix evidence can be bundled
-into the CI-built package. This does not establish a tested package-version
-range because upstream versions are resolved unpinned on each run. Hardware probes only
+integrations, three operating systems, Python 3.11–3.14, and minimum/latest
+version tracks. Each CI cell records the requested and installed package
+version, Python version, runner label, source revision, workflow run, and test
+outcome. The dashboard validates all expected cells and displays missing
+ones; only complete endpoint evidence can be bundled into the CI-built
+package. Intermediate package versions are not exhaustively tested. Hardware probes only
 query device visibility. Provenance and vulnerability lookups contact PyPI
 only when explicitly requested; provenance metadata is displayed without
 cryptographic verification. Plugins run only when explicitly allowlisted and

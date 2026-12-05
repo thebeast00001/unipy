@@ -93,6 +93,119 @@ def make_manifest_v2(
     }
 
 
+def make_versioned_result(
+    track: str = "minimum", *, outcome: str = "success", installed_version: str | None = None
+) -> dict[str, object]:
+    minimum_version = "2.3.5"
+    return {
+        "schema_version": 2,
+        "alias": "np",
+        "distribution": "numpy",
+        "installed_version": installed_version
+        or (minimum_version if track == "minimum" else "2.4.6"),
+        "python_version": "3.11",
+        "platform": "ubuntu-latest",
+        "version_track": track,
+        "requested_version": minimum_version if track == "minimum" else None,
+        "outcome": outcome,
+        "observed_at": "2026-12-04T00:00:00+00:00",
+        "source_revision": "a" * 40,
+        "workflow_run": "123/1",
+    }
+
+
+def make_manifest_v3(*results: dict[str, object]) -> dict[str, Any]:
+    minimum_version = "2.3.5"
+    matrix = {
+        "schema": "anshpy.compatibility-matrix/v2",
+        "extras": {
+            "numpy": {
+                "alias": "np",
+                "distribution": "numpy",
+                "minimum_version": minimum_version,
+            }
+        },
+        "platforms": ["ubuntu-latest"],
+        "python_versions": ["3.11"],
+        "version_tracks": ["minimum", "latest"],
+    }
+    expected_cells = [
+        {
+            "extra": "numpy",
+            "alias": "np",
+            "distribution": "numpy",
+            "platform": "ubuntu-latest",
+            "python_version": "3.11",
+            "version_track": track,
+            "requested_version": minimum_version if track == "minimum" else None,
+        }
+        for track in ("minimum", "latest")
+    ]
+    observed = {(row["version_track"]) for row in results}
+    missing_cells = [cell for cell in expected_cells if cell["version_track"] not in observed]
+    by_track = {row["version_track"]: row for row in results}
+    minimum = by_track.get("minimum")
+    latest = by_track.get("latest")
+    verified = bool(
+        minimum
+        and latest
+        and minimum["outcome"] == "success"
+        and latest["outcome"] == "success"
+        and minimum["installed_version"] == minimum_version
+        and isinstance(latest["installed_version"], str)
+    )
+    evidence = [
+        {
+            "alias": "np",
+            "distribution": "numpy",
+            "platform": "ubuntu-latest",
+            "python_version": "3.11",
+            "minimum_requested_version": minimum_version,
+            "minimum_installed_version": minimum["installed_version"] if minimum else None,
+            "minimum_outcome": minimum["outcome"] if minimum else "missing",
+            "latest_installed_version": latest["installed_version"] if latest else None,
+            "latest_outcome": latest["outcome"] if latest else "missing",
+            "verified": verified,
+        }
+    ]
+    verified_ranges = int(verified)
+    outcomes = [row["outcome"] for row in results]
+    return {
+        "schema": "anshpy.compatibility/v3",
+        "schema_version": 3,
+        "generated_at": "2026-12-04T00:10:00+00:00",
+        "expected_matrix": matrix,
+        "coverage": {
+            "expected_cells": 2,
+            "observed_cells": len(results),
+            "missing_cells": missing_cells,
+            "complete": not missing_cells,
+        },
+        "version_range_coverage": {
+            "expected_ranges": 1,
+            "verified_ranges": verified_ranges,
+            "unverified_ranges": 1 - verified_ranges,
+            "complete": verified,
+            "semantics": "minimum-and-latest-endpoints-tested",
+            "intermediate_versions_exhaustively_tested": False,
+        },
+        "version_evidence": evidence,
+        "results": list(results),
+        "summary": {
+            "total": len(results),
+            "passed": outcomes.count("success"),
+            "failed": outcomes.count("failure"),
+            "cancelled": outcomes.count("cancelled"),
+            "unknown": outcomes.count("unknown"),
+            "expected": 2,
+            "missing": len(missing_cells),
+            "expected_ranges": 1,
+            "verified_ranges": verified_ranges,
+            "unverified_ranges": 1 - verified_ranges,
+        },
+    }
+
+
 def write_manifest(path: Path, manifest: dict[str, Any]) -> None:
     path.write_text(json.dumps(manifest), encoding="utf-8")
 
@@ -140,6 +253,106 @@ def test_v2_manifest_reports_complete_cell_coverage_in_passport(
     assert observed["coverage"]["complete"] is True
     assert passport["compatibility"]["status"] == "observed"
     assert passport["compatibility"]["ci_observations_coverage"]["expected_cells"] == 1
+
+
+def test_v3_manifest_publishes_verified_minimum_and_latest_endpoints(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    path = tmp_path / "compatibility.json"
+    manifest = make_manifest_v3(make_versioned_result(), make_versioned_result("latest"))
+    write_manifest(path, manifest)
+    monkeypatch.setattr(compatibility, "_MANIFEST_PATH", path)
+
+    observed = compatibility.observations_for("np")
+    passport = catalog.passport("np")
+
+    assert observed["status"] == "published"
+    assert observed["version_range_coverage"]["complete"] is True
+    assert observed["version_range_coverage"]["verified_ranges"] == 1
+    assert observed["version_ranges"][0]["minimum_installed_version"] == "2.3.5"
+    assert observed["version_ranges"][0]["latest_installed_version"] == "2.4.6"
+    assert passport["compatibility"]["ci_version_range_coverage"]["complete"] is True
+
+
+def test_v3_manifest_with_missing_endpoint_is_incomplete(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    path = tmp_path / "compatibility.json"
+    write_manifest(path, make_manifest_v3(make_versioned_result()))
+    monkeypatch.setattr(compatibility, "_MANIFEST_PATH", path)
+
+    observed = compatibility.observations_for("np")
+    passport = catalog.passport("np")
+
+    assert observed["status"] == "incomplete"
+    assert observed["coverage"]["missing_cells"][0]["version_track"] == "latest"
+    assert observed["version_range_coverage"]["unverified_ranges"] == 1
+    assert passport["compatibility"]["tested_version_range_status"] == "endpoint-incomplete"
+
+
+def test_v3_manifest_reports_failed_endpoint_even_with_missing_cell(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    path = tmp_path / "compatibility.json"
+    write_manifest(
+        path,
+        make_manifest_v3(make_versioned_result(track="minimum", outcome="failure")),
+    )
+    monkeypatch.setattr(compatibility, "_MANIFEST_PATH", path)
+
+    observed = compatibility.observations_for("np")
+
+    assert observed["status"] == "failed"
+    assert observed["coverage"]["complete"] is False
+    assert observed["version_range_coverage"]["complete"] is False
+
+
+def test_v3_manifest_rejects_forged_endpoint_summary(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    path = tmp_path / "compatibility.json"
+    manifest = make_manifest_v3(make_versioned_result(), make_versioned_result("latest"))
+    manifest["version_evidence"][0]["latest_installed_version"] = "99.99.99"
+    write_manifest(path, manifest)
+    monkeypatch.setattr(compatibility, "_MANIFEST_PATH", path)
+
+    observed = compatibility.observations_for("np")
+
+    assert observed["status"] == "invalid"
+    assert "version evidence does not match" in observed["error"]
+
+
+def test_v3_manifest_rejects_successful_floor_record_at_wrong_version(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    path = tmp_path / "compatibility.json"
+    manifest = make_manifest_v3(
+        make_versioned_result(installed_version="2.3.4"), make_versioned_result("latest")
+    )
+    write_manifest(path, manifest)
+    monkeypatch.setattr(compatibility, "_MANIFEST_PATH", path)
+
+    observed = compatibility.observations_for("np")
+
+    assert observed["status"] == "invalid"
+    assert "exact floor" in observed["error"]
+
+
+def test_v3_manifest_rejects_latest_endpoint_below_configured_floor(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    path = tmp_path / "compatibility.json"
+    manifest = make_manifest_v3(
+        make_versioned_result(),
+        make_versioned_result("latest", installed_version="2.3.4"),
+    )
+    write_manifest(path, manifest)
+    monkeypatch.setattr(compatibility, "_MANIFEST_PATH", path)
+
+    observed = compatibility.observations_for("np")
+
+    assert observed["status"] == "invalid"
+    assert "below its configured floor" in observed["error"]
 
 
 def test_v2_incomplete_coverage_is_visible_and_not_presented_as_observed(

@@ -1,17 +1,20 @@
 {
-  "schema": "anshpy.compatibility-matrix/v1",
+  "schema": "anshpy.compatibility-matrix/v2",
   "extras": {
     "numpy": {
       "alias": "np",
-      "distribution": "numpy"
+      "distribution": "numpy",
+      "minimum_version": "2.3.5"
     },
     "pandas": {
       "alias": "pd",
-      "distribution": "pandas"
+      "distribution": "pandas",
+      "minimum_version": "3.0.0"
     },
     "requests": {
       "alias": "requests",
-      "distribution": "requests"
+      "distribution": "requests",
+      "minimum_version": "2.33.0"
     }
   },
   "platforms": [
@@ -24,5 +27,9 @@
     "3.12",
     "3.13",
     "3.14"
+  ],
+  "version_tracks": [
+    "minimum",
+    "latest"
   ]
 }

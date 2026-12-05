@@ -122,10 +122,11 @@ commands. `anshpy trace` imports the selected integration and reports the
 loader's elapsed time and outcome.
 
 The fingerprint omits usernames, hostnames, environment variables, and
-executable paths. Tested version ranges are optional registry metadata; none
-are published yet because the current integration CI installs unpinned
-upstream versions. The CLI reports that gap instead of guessing. Platform and
-wheel notes are static registry text, not package-index queries. Accelerator
+executable paths. CI tests each curated integration at its configured minimum
+version and pip's latest compatible version. Packaged evidence validates the
+requested and installed endpoints for every Python/platform cell. It does not
+claim that versions between those endpoints were exhaustively tested. Platform
+and wheel notes are static registry text, not package-index queries. Accelerator
 probes import only the selected backend and report visible devices without
 running a model workload. PyPI provenance results are informational; AnshPy
 does not verify signatures or attestations.

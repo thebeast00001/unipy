@@ -11,7 +11,7 @@ from datetime import UTC, datetime
 from importlib import metadata
 from pathlib import Path
 
-from .compatibility_matrix import load_matrix
+from .compatibility_matrix import load_matrix, version_at_least
 
 
 def main() -> int:
@@ -40,6 +40,16 @@ def main() -> int:
     if platform_name not in matrix["platforms"]:
         raise SystemExit("MATRIX_OS must name a configured compatibility platform.")
 
+    version_track = os.environ.get("MATRIX_VERSION_TRACK", "").strip()
+    if version_track not in matrix["version_tracks"]:
+        raise SystemExit("MATRIX_VERSION_TRACK must name a configured version track.")
+    requested_version = (
+        integration["minimum_version"] if version_track == "minimum" else None
+    )
+    expected_target = requested_version or ""
+    if os.environ.get("MATRIX_TARGET_VERSION", "") != expected_target:
+        raise SystemExit("MATRIX_TARGET_VERSION does not match the configured version track.")
+
     alias = integration["alias"]
     distribution = integration["distribution"]
     try:
@@ -49,14 +59,22 @@ def main() -> int:
     status = os.environ.get("CI_STATUS", "unknown").strip().casefold()
     if status not in {"success", "failure", "cancelled"}:
         status = "unknown"
+    minimum_version = integration["minimum_version"]
+    if status == "success" and (
+        version is None
+        or (version_track == "minimum" and version != requested_version)
+        or (version_track == "latest" and not version_at_least(version, minimum_version))
+    ):
+        status = "failure"
     record = {
-        "schema_version": 1,
+        "schema_version": 2,
         "alias": alias,
         "distribution": distribution,
         "installed_version": version,
         "python_version": python_version,
         "platform": platform_name,
-        "tested_version_range": None,
+        "version_track": version_track,
+        "requested_version": requested_version,
         "outcome": status,
         "observed_at": datetime.now(UTC).isoformat(),
         "source_revision": os.environ.get("GITHUB_SHA") or None,
@@ -71,7 +89,9 @@ def main() -> int:
     safe_alias = re.sub(r"[^A-Za-z0-9_.-]+", "-", alias)
     safe_os = re.sub(r"[^A-Za-z0-9_.-]+", "-", platform_name)
     safe_python = re.sub(r"[^A-Za-z0-9_.-]+", "-", python_version)
-    target = directory / f"result-{safe_alias}-{safe_os}-py{safe_python}.json"
+    target = directory / (
+        f"result-{safe_alias}-{safe_os}-py{safe_python}-{version_track}.json"
+    )
     temporary_path: Path | None = None
     try:
         with tempfile.NamedTemporaryFile(

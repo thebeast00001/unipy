@@ -1,0 +1,162 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  shell-completions:
+    name: Shell completion syntax / Linux
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install Bash, Zsh, and Fish
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes fish zsh
+      - name: Install test dependencies
+        run: python -m pip install -e ".[test]"
+      - name: Validate generated shell completion scripts
+        run: python -m pytest tests/test_terminal_cli.py -k completion -q
+
+  core:
+    name: Core / ${{ matrix.os }} / Python ${{ matrix.python-version }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python-version: ["3.11", "3.12", "3.13", "3.14"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install development dependencies
+        run: python -m pip install -e ".[dev]"
+      - name: Run tests
+        run: python -m pytest
+      - name: Lint
+        run: python -m ruff check .
+      - name: Type check
+        run: python -m mypy
+      - name: Check generated editor stubs
+        run: python -m anshpy.cli stubs --check
+
+  compatibility-matrix:
+    name: Expand compatibility matrix
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.expand.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - id: expand
+        name: Read the versioned matrix definition
+        run: echo "matrix=$(python -m scripts.compatibility_matrix)" >> "$GITHUB_OUTPUT"
+
+  integrations:
+    name: ${{ matrix.extra }} / ${{ matrix.os }} / Python ${{ matrix.python-version }}
+    runs-on: ${{ matrix.os }}
+    needs: compatibility-matrix
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.compatibility-matrix.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install one optional integration
+        run: python -m pip install -e ".[test,${{ matrix.extra }}]"
+      - name: Run tests
+        run: python -m pytest
+      - name: Record compatibility result
+        if: always()
+        env:
+          MATRIX_EXTRA: ${{ matrix.extra }}
+          MATRIX_OS: ${{ matrix.os }}
+          MATRIX_PYTHON: ${{ matrix.python-version }}
+          CI_STATUS: ${{ job.status }}
+        run: python -m scripts.record_ci_result
+      - name: Upload compatibility result
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: integration-result-${{ matrix.extra }}-${{ matrix.os }}-py${{ matrix.python-version }}
+          path: compatibility-results/*.json
+          if-no-files-found: error
+
+  compatibility-dashboard:
+    name: Build compatibility dashboard
+    if: always() && needs.integrations.result != 'cancelled'
+    needs: integrations
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: integration-result-*
+          path: compatibility-results
+          merge-multiple: true
+      - name: Generate HTML and JSON dashboard
+        run: >-
+          python -m scripts.build_compatibility_dashboard
+          compatibility-results compatibility-dashboard
+          "$GITHUB_STEP_SUMMARY"
+          --matrix .github/compatibility-matrix.json
+          --require-complete
+      - name: Upload dashboard artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: compatibility-dashboard
+          path: compatibility-dashboard/
+          if-no-files-found: error
+
+  build:
+    name: Build and inspect wheel
+    needs: [integrations, compatibility-dashboard]
+    if: >-
+      needs.integrations.result == 'success' &&
+      needs.compatibility-dashboard.result == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Download this run's compatibility evidence
+        if: needs.compatibility-dashboard.result == 'success'
+        uses: actions/download-artifact@v4
+        with:
+          name: compatibility-dashboard
+          path: compatibility-dashboard
+      - name: Bundle compatibility evidence with the package
+        if: needs.compatibility-dashboard.result == 'success'
+        run: cp compatibility-dashboard/compatibility.json src/anshpy/_compatibility.json
+      - name: Install build tools
+        run: python -m pip install -e ".[dev]"
+      - name: Build source and wheel distributions
+        run: python -m build
+      - name: Install wheel in a clean environment
+        run: |
+          python -m venv .wheel-venv
+          . .wheel-venv/bin/activate
+          python -m pip install --no-deps dist/*.whl
+          python -c "import importlib.resources as resources; import json, sys, anshpy; from anshpy import _compatibility; assert not any(name in sys.modules for name in ('numpy', 'pandas', 'requests')); assert {'np', 'pd', 'requests'} <= set(dir(anshpy)); data=json.loads(resources.files('anshpy').joinpath('_compatibility.json').read_text()); manifest=_compatibility._read_manifest(); assert data['schema'] == 'anshpy.compatibility/v2'; assert data['coverage']['complete']; assert manifest['status'] == 'published'; assert manifest['summary']['total'] == data['coverage']['expected_cells']"
+      - name: Upload package distributions
+        uses: actions/upload-artifact@v4
+        with:
+          name: anshpy-distributions
+          path: dist/*
+          if-no-files-found: error

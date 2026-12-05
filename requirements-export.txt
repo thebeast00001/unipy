@@ -1,0 +1,8 @@
+build>=1.2
+mypy>=1.10
+numpy
+packaging>=26.1
+pandas
+pytest>=8
+requests
+ruff>=0.8

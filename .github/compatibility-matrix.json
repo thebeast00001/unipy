@@ -1,0 +1,28 @@
+{
+  "schema": "anshpy.compatibility-matrix/v1",
+  "extras": {
+    "numpy": {
+      "alias": "np",
+      "distribution": "numpy"
+    },
+    "pandas": {
+      "alias": "pd",
+      "distribution": "pandas"
+    },
+    "requests": {
+      "alias": "requests",
+      "distribution": "requests"
+    }
+  },
+  "platforms": [
+    "ubuntu-latest",
+    "windows-latest",
+    "macos-latest"
+  ],
+  "python_versions": [
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+  ]
+}

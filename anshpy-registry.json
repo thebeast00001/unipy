@@ -1,0 +1,2126 @@
+{
+  "deprecated_aliases": [],
+  "entries": [
+    {
+      "advisory_urls": {
+        "osv": "https://osv.dev/list?q=numpy",
+        "pypi": "https://pypi.org/project/numpy/"
+      },
+      "alias": "np",
+      "category": "data",
+      "description": "Numerical arrays and scientific computing.",
+      "distribution_name": "numpy",
+      "extra": "numpy",
+      "module_name": "numpy",
+      "platform_note": "AnshPy integration CI targets Windows, macOS, and Linux; available wheels depend on NumPy's release.",
+      "python_note": "The AnshPy integration CI configuration targets Python 3.11; consult NumPy for its full supported range.",
+      "source_type": "third-party",
+      "support_tier": "supported",
+      "tags": [
+        "arrays",
+        "numerical",
+        "scientific-computing"
+      ],
+      "tested_version_range": null
+    },
+    {
+      "advisory_urls": {
+        "osv": "https://osv.dev/list?q=pandas",
+        "pypi": "https://pypi.org/project/pandas/"
+      },
+      "alias": "pd",
+      "category": "data",
+      "description": "Tabular data structures and data analysis.",
+      "distribution_name": "pandas",
+      "extra": "pandas",
+      "module_name": "pandas",
+      "platform_note": "AnshPy integration CI targets Windows, macOS, and Linux; available wheels depend on pandas and its dependencies.",
+      "python_note": "The AnshPy integration CI configuration targets Python 3.11; consult pandas for its full supported range.",
+      "source_type": "third-party",
+      "support_tier": "supported",
+      "tags": [
+        "dataframes",
+        "tabular-data",
+        "analysis"
+      ],
+      "tested_version_range": null
+    },
+    {
+      "advisory_urls": {
+        "osv": "https://osv.dev/list?q=requests",
+        "pypi": "https://pypi.org/project/requests/"
+      },
+      "alias": "requests",
+      "category": "web",
+      "description": "HTTP requests for web APIs and services.",
+      "distribution_name": "requests",
+      "extra": "requests",
+      "module_name": "requests",
+      "platform_note": "AnshPy integration CI targets Windows, macOS, and Linux.",
+      "python_note": "The AnshPy integration CI configuration targets Python 3.11; consult Requests for its full supported range.",
+      "source_type": "third-party",
+      "support_tier": "supported",
+      "tags": [
+        "http",
+        "networking",
+        "web"
+      ],
+      "tested_version_range": null
+    },
+    {
+      "advisory_urls": {},
+      "alias": "random",
+      "category": "stdlib",
+      "description": "Pseudo-random numbers, choices, and sampling from Python's standard library.",
+      "distribution_name": null,
+      "extra": null,
+      "module_name": "random",
+      "platform_note": "Core CI targets Windows, macOS, and Linux.",
+      "python_note": "AnshPy requires Python 3.11 or newer; core CI targets Python 3.11\u20133.14.",
+      "source_type": "standard-library",
+      "support_tier": "core",
+      "tags": [
+        "randomness",
+        "sampling",
+        "standard-library"
+      ],
+      "tested_version_range": null
+    },
+    {
+      "advisory_urls": {},
+      "alias": "math",
+      "category": "science",
+      "description": "Mathematical functions and constants.",
+      "distribution_name": null,
+      "extra": null,
+      "module_name": "math",
+      "platform_note": "AnshPy core CI targets Windows, macOS, and Linux.",
+      "python_note": "Part of Python 3.11+; AnshPy core CI targets Python 3.11\u20133.14.",
+      "source_type": "standard-library",
+      "support_tier": "core",
+      "tags": [
+        "standard-library",
+        "mathematics",
+        "numeric"
+      ],
+      "tested_version_range": null
+    },
+    {
+      "advisory_urls": {},
+      "alias": "statistics",
+      "category": "science",
+      "description": "Statistics for numeric data.",
+      "distribution_name": null,
+      "extra": null,
+      "module_name": "statistics",
+      "platform_note": "AnshPy core CI targets Windows, macOS, and Linux.",
+      "python_note": "Part of Python 3.11+; AnshPy core CI targets Python 3.11\u20133.14.",
+      "source_type": "standard-library",
+      "support_tier": "core",
+      "tags": [
+        "standard-library",
+        "statistics",
+        "numeric"
+      ],
+      "tested_version_range": null
+    },
+    {
+      "advisory_urls": {},
+      "alias": "datetime",
+      "category": "dates",
+      "description": "Date and time types.",
+      "distribution_name": null,
+      "extra": null,
+      "module_name": "datetime",
+      "platform_note": "AnshPy core CI targets Windows, macOS, and Linux.",
+      "python_note": "Part of Python 3.11+; AnshPy core CI targets Python 3.11\u20133.14.",
+      "source_type": "standard-library",
+      "support_tier": "core",
+      "tags": [
+        "standard-library",
+        "dates",
+        "time"
+      ],
+      "tested_version_range": null
+    },
+    {
+      "advisory_urls": {},
+      "alias": "time",
+      "category": "dates",
+      "description": "Clock and time conversion functions.",
+      "distribution_name": null,
+      "extra": null,
+      "module_name": "time",
+      "platform_note": "AnshPy core CI targets Windows, macOS, and Linux.",
+      "python_note": "Part of Python 3.11+; AnshPy core CI targets Python 3.11\u20133.14.",
+      "source_type": "standard-library",
+      "support_tier": "core",
+      "tags": [
+        "standard-library",
+        "clocks",
+        "time"
+      ],
+      "tested_version_range": null
+    },
+    {
+      "advisory_urls": {},
+      "alias": "calendar",
+      "category": "dates",
+      "description": "Calendar calculations and formatting.",
+      "distribution_name": null,
+      "extra": null,
+      "module_name": "calendar",
+      "platform_note": "AnshPy core CI targets Windows, macOS, and Linux.",
+      "python_note": "Part of Python 3.11+; AnshPy core CI targets Python 3.11\u20133.14.",
+      "source_type": "standard-library",
+      "support_tier": "core",
+      "tags": [
+        "standard-library",
+        "calendars",
+        "dates"
+      ],
+      "tested_version_range": null
+    },
+    {
+      "advisory_urls": {},
+      "alias": "decimal",
+      "category": "science",
+      "description": "Decimal floating-point arithmetic.",
+      "distribution_name": null,
+      "extra": null,
+      "module_name": "decimal",
+      "platform_note": "AnshPy core CI targets Windows, macOS, and Linux.",
+      "python_note": "Part of Python 3.11+; AnshPy core CI targets Python 3.11\u20133.14.",
+      "source_type": "standard-library",
+      "support_tier": "core",
+      "tags": [
+        "standard-library",
+        "numeric",
+        "precision"
+      ],
+      "tested_version_range": null
+    },
+    {
+      "advisory_urls": {},
+      "alias": "fractions",
+      "category": "science",
+      "description": "Rational number arithmetic.",
+      "distribution_name": null,
+      "extra": null,
+      "module_name": "fractions",
+      "platform_note": "AnshPy core CI targets Windows, macOS, and Linux.",
+      "python_note": "Part of Python 3.11+; AnshPy core CI targets Python 3.11\u20133.14.",
+      "source_type": "standard-library",
+      "support_tier": "core",
+      "tags": [
+        "standard-library",
+        "numeric",
+        "rational"
+      ],
+      "tested_version_range": null
+    },
+    {
+      "advisory_urls": {},
+      "alias": "json",
+      "category": "data",
+      "description": "JSON encoding and decoding.",
+      "distribution_name": null,
+      "extra": null,
+      "module_name": "json",
+      "platform_note": "AnshPy core CI targets Windows, macOS, and Linux.",
+      "python_note": "Part of Python 3.11+; AnshPy core CI targets Python 3.11\u20133.14.",
+      "source_type": "standard-library",
+      "support_tier": "core",
+      "tags": [
+        "standard-library",
+        "json",
+        "serialization"
+      ],
+      "tested_version_range": null
+    },
+    {
+      "advisory_urls": {},
+      "alias": "csv",
+      "category": "data",
+      "description": "CSV reading and writing.",
+      "distribution_name": null,
+      "extra": null,
+      "module_name": "csv",
+      "platform_note": "AnshPy core CI targets Windows, macOS, and Linux.",
+      "python_note": "Part of Python 3.11+; AnshPy core CI targets Python 3.11\u20133.14.",
+      "source_type": "standard-library",
+      "support_tier": "core",
+      "tags": [
+        "standard-library",
+        "csv",
+        "tabular-data"
+      ],
+      "tested_version_range": null
+    },
+    {
+      "advisory_urls": {},
+      "alias": "sqlite3",
+      "category": "database",
+      "description": "SQLite database access.",
+      "distribution_name": null,
+      "extra": null,
+      "module_name": "sqlite3",
+      "platform_note": "AnshPy core CI targets Windows, macOS, and Linux.",
+      "python_note": "Part of Python 3.11+; AnshPy core CI targets Python 3.11\u20133.14.",
+      "source_type": "standard-library",
+      "support_tier": "core",
+      "tags": [
+        "standard-library",
+        "sql",
+        "database"
+      ],
+      "tested_version_range": null
+    },
+    {
+      "advisory_urls": {},
+      "alias": "pathlib",
+      "category": "filesystem",
+      "description": "Object-oriented filesystem paths.",
+      "distribution_name": null,
+      "extra": null,
+      "module_name": "pathlib",
+      "platform_note": "AnshPy core CI targets Windows, macOS, and Linux.",
+      "python_note": "Part of Python 3.11+; AnshPy core CI targets Python 3.11\u20133.14.",
+      "source_type": "standard-library",
+      "support_tier": "core",
+      "tags": [
+        "standard-library",
+        "paths",
+        "files"
+      ],
+      "tested_version_range": null
+    },
+    {
+      "advisory_urls": {},
+      "alias": "os",
+      "category": "filesystem",
+      "description": "Operating-system interfaces.",
+      "distribution_name": null,
+      "extra": null,
+      "module_name": "os",
+      "platform_note": "AnshPy core CI targets Windows, macOS, and Linux.",
+      "python_note": "Part of Python 3.11+; AnshPy core CI targets Python 3.11\u20133.14.",
+      "source_type": "standard-library",
+      "support_tier": "core",
+      "tags": [
+        "standard-library",
+        "files",
+        "process"
+      ],
+      "tested_version_range": null
+    },
+    {
+      "advisory_urls": {},
+      "alias": "shutil",
+      "category": "filesystem",
+      "description": "High-level file operations.",
+      "distribution_name": null,
+      "extra": null,
+      "module_name": "shutil",
+      "platform_note": "AnshPy core CI targets Windows, macOS, and Linux.",
+      "python_note": "Part of Python 3.11+; AnshPy core CI targets Python 3.11\u20133.14.",
+      "source_type": "standard-library",
+      "support_tier": "core",
+      "tags": [
+        "standard-library",
+        "files",
+        "copy"
+      ],
+      "tested_version_range": null
+    },
+    {
+      "advisory_urls": {},
+      "alias": "tempfile",
+      "category": "filesystem",
+      "description": "Temporary files and directories.",
+      "distribution_name": null,
+      "extra": null,
+      "module_name": "tempfile",
+      "platform_note": "AnshPy core CI targets Windows, macOS, and Linux.",
+      "python_note": "Part of Python 3.11+; AnshPy core CI targets Python 3.11\u20133.14.",
+      "source_type": "standard-library",
+      "support_tier": "core",
+      "tags": [
+        "standard-library",
+        "files",
+        "temporary"
+      ],
+      "tested_version_range": null
+    },
+    {
+      "advisory_urls": {},
+      "alias": "glob",
+      "category": "filesystem",
+      "description": "Pathname pattern matching.",
+      "distribution_name": null,
+      "extra": null,
+      "module_name": "glob",
+      "platform_note": "AnshPy core CI targets Windows, macOS, and Linux.",
+      "python_note": "Part of Python 3.11+; AnshPy core CI targets Python 3.11\u20133.14.",
+      "source_type": "standard-library",
+      "support_tier": "core",
+      "tags": [
+        "standard-library",
+        "files",
+        "patterns"
+      ],
+      "tested_version_range": null
+    },
+    {
+      "advisory_urls": {},
+      "alias": "fnmatch",
+      "category": "filesystem",
+      "description": "Unix-style filename matching.",
+      "distribution_name": null,
+      "extra": null,
+      "module_name": "fnmatch",
+      "platform_note": "AnshPy core CI targets Windows, macOS, and Linux.",
+      "python_note": "Part of Python 3.11+; AnshPy core CI targets Python 3.11\u20133.14.",
+      "source_type": "standard-library",
+      "support_tier": "core",
+      "tags": [
+        "standard-library",
+        "files",
+        "patterns"
+      ],
+      "tested_version_range": null
+    },
+    {
+      "advisory_urls": {},
+      "alias": "zipfile",
+      "category": "archive",
+      "description": "ZIP archive reading and writing.",
+      "distribution_name": null,
+      "extra": null,
+      "module_name": "zipfile",
+      "platform_note": "AnshPy core CI targets Windows, macOS, and Linux.",
+      "python_note": "Part of Python 3.11+; AnshPy core CI targets Python 3.11\u20133.14.",
+      "source_type": "standard-library",
+      "support_tier": "core",
+      "tags": [
+        "standard-library",
+        "archives",
+        "zip"
+      ],
+      "tested_version_range": null
+    },
+    {
+      "advisory_urls": {},
+      "alias": "tarfile",
+      "category": "archive",
+      "description": "TAR archive reading and writing.",
+      "distribution_name": null,
+      "extra": null,
+      "module_name": "tarfile",
+      "platform_note": "AnshPy core CI targets Windows, macOS, and Linux.",
+      "python_note": "Part of Python 3.11+; AnshPy core CI targets Python 3.11\u20133.14.",
+      "source_type": "standard-library",
+      "support_tier": "core",
+      "tags": [
+        "standard-library",
+        "archives",
+        "tar"
+      ],
+      "tested_version_range": null
+    },
+    {
+      "advisory_urls": {},
+      "alias": "gzip",
+      "category": "archive",
+      "description": "GZIP file compression.",
+      "distribution_name": null,
+      "extra": null,
+      "module_name": "gzip",
+      "platform_note": "AnshPy core CI targets Windows, macOS, and Linux.",
+      "python_note": "Part of Python 3.11+; AnshPy core CI targets Python 3.11\u20133.14.",
+      "source_type": "standard-library",
+      "support_tier": "core",
+      "tags": [
+        "standard-library",
+        "compression",
+        "gzip"
+      ],
+      "tested_version_range": null
+    },
+    {
+      "advisory_urls": {},
+      "alias": "bz2",
+      "category": "archive",
+      "description": "BZIP2 file compression.",
+      "distribution_name": null,
+      "extra": null,
+      "module_name": "bz2",
+      "platform_note": "AnshPy core CI targets Windows, macOS, and Linux.",
+      "python_note": "Part of Python 3.11+; AnshPy core CI targets Python 3.11\u20133.14.",
+      "source_type": "standard-library",
+      "support_tier": "core",
+      "tags": [
+        "standard-library",
+        "compression",
+        "bzip2"
+      ],
+      "tested_version_range": null
+    },
+    {
+      "advisory_urls": {},
+      "alias": "lzma",
+      "category": "archive",
+      "description": "LZMA file compression.",
+      "distribution_name": null,
+      "extra": null,
+      "module_name": "lzma",
+      "platform_note": "AnshPy core CI targets Windows, macOS, and Linux.",
+      "python_note": "Part of Python 3.11+; AnshPy core CI targets Python 3.11\u20133.14.",
+      "source_type": "standard-library",
+      "support_tier": "core",
+      "tags": [
+        "standard-library",
+        "compression",
+        "lzma"
+      ],
+      "tested_version_range": null
+    },
+    {
+      "advisory_urls": {},
+      "alias": "hashlib",
+      "category": "security",
+      "description": "Secure hash and message digest algorithms.",
+      "distribution_name": null,
+      "extra": null,
+      "module_name": "hashlib",
+      "platform_note": "AnshPy core CI targets Windows, macOS, and Linux.",
+      "python_note": "Part of Python 3.11+; AnshPy core CI targets Python 3.11\u20133.14.",
+      "source_type": "standard-library",
+      "support_tier": "core",
+      "tags": [
+        "standard-library",
+        "hashing",
+        "cryptography"
+      ],
+      "tested_version_range": null
+    },
+    {
+      "advisory_urls": {},
+      "alias": "hmac",
+      "category": "security",
+      "description": "Keyed-hash message authentication.",
+      "distribution_name": null,
+      "extra": null,
+      "module_name": "hmac",
+      "platform_note": "AnshPy core CI targets Windows, macOS, and Linux.",
+      "python_note": "Part of Python 3.11+; AnshPy core CI targets Python 3.11\u20133.14.",
+      "source_type": "standard-library",
+      "support_tier": "core",
+      "tags": [
+        "standard-library",
+        "hashing",
+        "cryptography"
+      ],
+      "tested_version_range": null
+    },
+    {
+      "advisory_urls": {},
+      "alias": "secrets",
+      "category": "security",
+      "description": "Cryptographically strong random values.",
+      "distribution_name": null,
+      "extra": null,
+      "module_name": "secrets",
+      "platform_note": "AnshPy core CI targets Windows, macOS, and Linux.",
+      "python_note": "Part of Python 3.11+; AnshPy core CI targets Python 3.11\u20133.14.",
+      "source_type": "standard-library",
+      "support_tier": "core",
+      "tags": [
+        "standard-library",
+        "randomness",
+        "security"
+      ],
+      "tested_version_range": null
+    },
+    {
+      "advisory_urls": {},
+      "alias": "base64",
+      "category": "encoding",
+      "description": "Base16, Base32, Base64, and Base85 encoding.",
+      "distribution_name": null,
+      "extra": null,
+      "module_name": "base64",
+      "platform_note": "AnshPy core CI targets Windows, macOS, and Linux.",
+      "python_note": "Part of Python 3.11+; AnshPy core CI targets Python 3.11\u20133.14.",
+      "source_type": "standard-library",
+      "support_tier": "core",
+      "tags": [
+        "standard-library",
+        "encoding",
+        "binary"
+      ],
+      "tested_version_range": null
+    },
+    {
+      "advisory_urls": {},
+      "alias": "struct",
+      "category": "encoding",
+      "description": "Binary data packing and unpacking.",
+      "distribution_name": null,
+      "extra": null,
+      "module_name": "struct",
+      "platform_note": "AnshPy core CI targets Windows, macOS, and Linux.",
+      "python_note": "Part of Python 3.11+; AnshPy core CI targets Python 3.11\u20133.14.",
+      "source_type": "standard-library",
+      "support_tier": "core",
+      "tags": [
+        "standard-library",
+        "binary",
+        "packing"
+      ],
+      "tested_version_range": null
+    },
+    {
+      "advisory_urls": {},
+      "alias": "re",
+      "category": "text",
+      "description": "Regular expression operations.",
+      "distribution_name": null,
+      "extra": null,
+      "module_name": "re",
+      "platform_note": "AnshPy core CI targets Windows, macOS, and Linux.",
+      "python_note": "Part of Python 3.11+; AnshPy core CI targets Python 3.11\u20133.14.",
+      "source_type": "standard-library",
+      "support_tier": "core",
+      "tags": [
+        "standard-library",
+        "regular-expressions",
+        "text"
+      ],
+      "tested_version_range": null
+    },
+    {
+      "advisory_urls": {},
+      "alias": "string",
+      "category": "text",
+      "description": "String constants and templates.",
+      "distribution_name": null,
+      "extra": null,
+      "module_name": "string",
+      "platform_note": "AnshPy core CI targets Windows, macOS, and Linux.",
+      "python_note": "Part of Python 3.11+; AnshPy core CI targets Python 3.11\u20133.14.",
+      "source_type": "standard-library",
+      "support_tier": "core",
+      "tags": [
+        "standard-library",
+        "text",
+        "templates"
+      ],
+      "tested_version_range": null
+    },
+    {
+      "advisory_urls": {},
+      "alias": "textwrap",
+      "category": "text",
+      "description": "Text wrapping and dedenting.",
+      "distribution_name": null,
+      "extra": null,
+      "module_name": "textwrap",
+      "platform_note": "AnshPy core CI targets Windows, macOS, and Linux.",
+      "python_note": "Part of Python 3.11+; AnshPy core CI targets Python 3.11\u20133.14.",
+      "source_type": "standard-library",
+      "support_tier": "core",
+      "tags": [
+        "standard-library",
+        "text",
+        "formatting"
+      ],
+      "tested_version_range": null
+    },
+    {
+      "advisory_urls": {},
+      "alias": "unicodedata",
+      "category": "text",
+      "description": "Unicode character database access.",
+      "distribution_name": null,
+      "extra": null,
+      "module_name": "unicodedata",
+      "platform_note": "AnshPy core CI targets Windows, macOS, and Linux.",
+      "python_note": "Part of Python 3.11+; AnshPy core CI targets Python 3.11\u20133.14.",
+      "source_type": "standard-library",
+      "support_tier": "core",
+      "tags": [
+        "standard-library",
+        "unicode",
+        "text"
+      ],
+      "tested_version_range": null
+    },
+    {
+      "advisory_urls": {},
+      "alias": "collections",
+      "category": "data",
+      "description": "Specialized container data types.",
+      "distribution_name": null,
+      "extra": null,
+      "module_name": "collections",
+      "platform_note": "AnshPy core CI targets Windows, macOS, and Linux.",
+      "python_note": "Part of Python 3.11+; AnshPy core CI targets Python 3.11\u20133.14.",
+      "source_type": "standard-library",
+      "support_tier": "core",
+      "tags": [
+        "standard-library",
+        "containers",
+        "data-structures"
+      ],
+      "tested_version_range": null
+    },
+    {
+      "advisory_urls": {},
+      "alias": "array",
+      "category": "data",
+      "description": "Compact arrays of basic values.",
+      "distribution_name": null,
+      "extra": null,
+      "module_name": "array",
+      "platform_note": "AnshPy core CI targets Windows, macOS, and Linux.",
+      "python_note": "Part of Python 3.11+; AnshPy core CI targets Python 3.11\u20133.14.",
+      "source_type": "standard-library",
+      "support_tier": "core",
+      "tags": [
+        "standard-library",
+        "arrays",
+        "numeric"
+      ],
+      "tested_version_range": null
+    },
+    {
+      "advisory_urls": {},
+      "alias": "dataclasses",
+      "category": "runtime",
+      "description": "Data class generation helpers.",
+      "distribution_name": null,
+      "extra": null,
+      "module_name": "dataclasses",
+      "platform_note": "AnshPy core CI targets Windows, macOS, and Linux.",
+      "python_note": "Part of Python 3.11+; AnshPy core CI targets Python 3.11\u20133.14.",
+      "source_type": "standard-library",
+      "support_tier": "core",
+      "tags": [
+        "standard-library",
+        "classes",
+        "data-model"
+      ],
+      "tested_version_range": null
+    },
+    {
+      "advisory_urls": {},
+      "alias": "enum",
+      "category": "runtime",
+      "description": "Enumeration types.",
+      "distribution_name": null,
+      "extra": null,
+      "module_name": "enum",
+      "platform_note": "AnshPy core CI targets Windows, macOS, and Linux.",
+      "python_note": "Part of Python 3.11+; AnshPy core CI targets Python 3.11\u20133.14.",
+      "source_type": "standard-library",
+      "support_tier": "core",
+      "tags": [
+        "standard-library",
+        "classes",
+        "constants"
+      ],
+      "tested_version_range": null
+    },
+    {
+      "advisory_urls": {},
+      "alias": "typing",
+      "category": "runtime",
+      "description": "Type hint support.",
+      "distribution_name": null,
+      "extra": null,
+      "module_name": "typing",
+      "platform_note": "AnshPy core CI targets Windows, macOS, and Linux.",
+      "python_note": "Part of Python 3.11+; AnshPy core CI targets Python 3.11\u20133.14.",
+      "source_type": "standard-library",
+      "support_tier": "core",
+      "tags": [
+        "standard-library",
+        "typing",
+        "annotations"
+      ],
+      "tested_version_range": null
+    },
+    {
+      "advisory_urls": {},
+      "alias": "functools",
+      "category": "runtime",
+      "description": "Higher-order functions and callable utilities.",
+      "distribution_name": null,
+      "extra": null,
+      "module_name": "functools",
+      "platform_note": "AnshPy core CI targets Windows, macOS, and Linux.",
+      "python_note": "Part of Python 3.11+; AnshPy core CI targets Python 3.11\u20133.14.",
+      "source_type": "standard-library",
+      "support_tier": "core",
+      "tags": [
+        "standard-library",
+        "functions",
+        "decorators"
+      ],
+      "tested_version_range": null
+    },
+    {
+      "advisory_urls": {},
+      "alias": "itertools",
+      "category": "runtime",
+      "description": "Fast iterator building blocks.",
+      "distribution_name": null,
+      "extra": null,
+      "module_name": "itertools",
+      "platform_note": "AnshPy core CI targets Windows, macOS, and Linux.",
+      "python_note": "Part of Python 3.11+; AnshPy core CI targets Python 3.11\u20133.14.",
+      "source_type": "standard-library",
+      "support_tier": "core",
+      "tags": [
+        "standard-library",
+        "iteration",
+        "iterators"
+      ],
+      "tested_version_range": null
+    },
+    {
+      "advisory_urls": {},
+      "alias": "contextlib",
+      "category": "runtime",
+      "description": "Utilities for context managers.",
+      "distribution_name": null,
+      "extra": null,
+      "module_name": "contextlib",
+      "platform_note": "AnshPy core CI targets Windows, macOS, and Linux.",
+      "python_note": "Part of Python 3.11+; AnshPy core CI targets Python 3.11\u20133.14.",
+      "source_type": "standard-library",
+      "support_tier": "core",
+      "tags": [
+        "standard-library",
+        "context-managers",
+        "resources"
+      ],
+      "tested_version_range": null
+    },
+    {
+      "advisory_urls": {},
+      "alias": "logging",
+      "category": "devtools",
+      "description": "Flexible application logging.",
+      "distribution_name": null,
+      "extra": null,
+      "module_name": "logging",
+      "platform_note": "AnshPy core CI targets Windows, macOS, and Linux.",
+      "python_note": "Part of Python 3.11+; AnshPy core CI targets Python 3.11\u20133.14.",
+      "source_type": "standard-library",
+      "support_tier": "core",
+      "tags": [
+        "standard-library",
+        "logging",
+        "diagnostics"
+      ],
+      "tested_version_range": null
+    },
+    {
+      "advisory_urls": {},
+      "alias": "argparse",
+      "category": "devtools",
+      "description": "Command-line argument parsing.",
+      "distribution_name": null,
+      "extra": null,
+      "module_name": "argparse",
+      "platform_note": "AnshPy core CI targets Windows, macOS, and Linux.",
+      "python_note": "Part of Python 3.11+; AnshPy core CI targets Python 3.11\u20133.14.",
+      "source_type": "standard-library",
+      "support_tier": "core",
+      "tags": [
+        "standard-library",
+        "cli",
+        "arguments"
+      ],
+      "tested_version_range": null
+    },
+    {
+      "advisory_urls": {
+        "osv": "https://osv.dev/list?q=httpx",
+        "pypi": "https://pypi.org/project/httpx/"
+      },
+      "alias": "httpx",
+      "category": "web",
+      "description": "Sync and async HTTP client.",
+      "distribution_name": "httpx",
+      "extra": null,
+      "module_name": "httpx",
+      "platform_note": "Not covered by AnshPy integration CI yet; consult httpx for platform and wheel support.",
+      "python_note": "Not covered by AnshPy integration CI yet; consult httpx for supported Python versions.",
+      "source_type": "third-party",
+      "support_tier": "experimental",
+      "tags": [
+        "http",
+        "async",
+        "networking"
+      ],
+      "tested_version_range": null
+    },
+    {
+      "advisory_urls": {
+        "osv": "https://osv.dev/list?q=aiohttp",
+        "pypi": "https://pypi.org/project/aiohttp/"
+      },
+      "alias": "aiohttp",
+      "category": "web",
+      "description": "Async HTTP client and server.",
+      "distribution_name": "aiohttp",
+      "extra": null,
+      "module_name": "aiohttp",
+      "platform_note": "Not covered by AnshPy integration CI yet; consult aiohttp for platform and wheel support.",
+      "python_note": "Not covered by AnshPy integration CI yet; consult aiohttp for supported Python versions.",
+      "source_type": "third-party",
+      "support_tier": "experimental",
+      "tags": [
+        "http",
+        "async",
+        "networking"
+      ],
+      "tested_version_range": null
+    },
+    {
+      "advisory_urls": {
+        "osv": "https://osv.dev/list?q=websockets",
+        "pypi": "https://pypi.org/project/websockets/"
+      },
+      "alias": "websockets",
+      "category": "web",
+      "description": "WebSocket client and server.",
+      "distribution_name": "websockets",
+      "extra": null,
+      "module_name": "websockets",
+      "platform_note": "Not covered by AnshPy integration CI yet; consult websockets for platform and wheel support.",
+      "python_note": "Not covered by AnshPy integration CI yet; consult websockets for supported Python versions.",
+      "source_type": "third-party",
+      "support_tier": "experimental",
+      "tags": [
+        "websocket",
+        "async",
+        "networking"
+      ],
+      "tested_version_range": null
+    },
+    {
+      "advisory_urls": {
+        "osv": "https://osv.dev/list?q=fastapi",
+        "pypi": "https://pypi.org/project/fastapi/"
+      },
+      "alias": "fastapi",
+      "category": "web",
+      "description": "ASGI API framework.",
+      "distribution_name": "fastapi",
+      "extra": null,
+      "module_name": "fastapi",
+      "platform_note": "Not covered by AnshPy integration CI yet; consult fastapi for platform and wheel support.",
+      "python_note": "Not covered by AnshPy integration CI yet; consult fastapi for supported Python versions.",
+      "source_type": "third-party",
+      "support_tier": "experimental",
+      "tags": [
+        "api",
+        "asgi",
+        "web"
+      ],
+      "tested_version_range": null
+    },
+    {
+      "advisory_urls": {
+        "osv": "https://osv.dev/list?q=flask",
+        "pypi": "https://pypi.org/project/flask/"
+      },
+      "alias": "flask",
+      "category": "web",
+      "description": "Lightweight WSGI web framework.",
+      "distribution_name": "flask",
+      "extra": null,
+      "module_name": "flask",
+      "platform_note": "Not covered by AnshPy integration CI yet; consult flask for platform and wheel support.",
+      "python_note": "Not covered by AnshPy integration CI yet; consult flask for supported Python versions.",
+      "source_type": "third-party",
+      "support_tier": "experimental",
+      "tags": [
+        "api",
+        "web",
+        "wsgi"
+      ],
+      "tested_version_range": null
+    },
+    {
+      "advisory_urls": {
+        "osv": "https://osv.dev/list?q=Django",
+        "pypi": "https://pypi.org/project/Django/"
+      },
+      "alias": "django",
+      "category": "web",
+      "description": "Full-featured web framework.",
+      "distribution_name": "Django",
+      "extra": null,
+      "module_name": "django",
+      "platform_note": "Not covered by AnshPy integration CI yet; consult Django for platform and wheel support.",
+      "python_note": "Not covered by AnshPy integration CI yet; consult Django for supported Python versions.",
+      "source_type": "third-party",
+      "support_tier": "experimental",
+      "tags": [
+        "api",
+        "web",
+        "framework"
+      ],
+      "tested_version_range": null
+    },
+    {
+      "advisory_urls": {
+        "osv": "https://osv.dev/list?q=starlette",
+        "pypi": "https://pypi.org/project/starlette/"
+      },
+      "alias": "starlette",
+      "category": "web",
+      "description": "ASGI toolkit.",
+      "distribution_name": "starlette",
+      "extra": null,
+      "module_name": "starlette",
+      "platform_note": "Not covered by AnshPy integration CI yet; consult starlette for platform and wheel support.",
+      "python_note": "Not covered by AnshPy integration CI yet; consult starlette for supported Python versions.",
+      "source_type": "third-party",
+      "support_tier": "experimental",
+      "tags": [
+        "asgi",
+        "web"
+      ],
+      "tested_version_range": null
+    },
+    {
+      "advisory_urls": {
+        "osv": "https://osv.dev/list?q=uvicorn",
+        "pypi": "https://pypi.org/project/uvicorn/"
+      },
+      "alias": "uvicorn",
+      "category": "web",
+      "description": "ASGI server.",
+      "distribution_name": "uvicorn",
+      "extra": null,
+      "module_name": "uvicorn",
+      "platform_note": "Not covered by AnshPy integration CI yet; consult uvicorn for platform and wheel support.",
+      "python_note": "Not covered by AnshPy integration CI yet; consult uvicorn for supported Python versions.",
+      "source_type": "third-party",
+      "support_tier": "experimental",
+      "tags": [
+        "asgi",
+        "server"
+      ],
+      "tested_version_range": null
+    },
+    {
+      "advisory_urls": {
+        "osv": "https://osv.dev/list?q=pydantic",
+        "pypi": "https://pypi.org/project/pydantic/"
+      },
+      "alias": "pydantic",
+      "category": "validation",
+      "description": "Data validation using Python type hints.",
+      "distribution_name": "pydantic",
+      "extra": null,
+      "module_name": "pydantic",
+      "platform_note": "Not covered by AnshPy integration CI yet; consult pydantic for platform and wheel support.",
+      "python_note": "Not covered by AnshPy integration CI yet; consult pydantic for supported Python versions.",
+      "source_type": "third-party",
+      "support_tier": "experimental",
+      "tags": [
+        "validation",
+        "models"
+      ],
+      "tested_version_range": null
+    },
+    {
+      "advisory_urls": {
+        "osv": "https://osv.dev/list?q=pydantic-settings",
+        "pypi": "https://pypi.org/project/pydantic-settings/"
+      },
+      "alias": "pydantic_settings",
+      "category": "configuration",
+      "description": "Settings management with Pydantic.",
+      "distribution_name": "pydantic-settings",
+      "extra": null,
+      "module_name": "pydantic_settings",
+      "platform_note": "Not covered by AnshPy integration CI yet; consult pydantic-settings for platform and wheel support.",
+      "python_note": "Not covered by AnshPy integration CI yet; consult pydantic-settings for supported Python versions.",
+      "source_type": "third-party",
+      "support_tier": "experimental",
+      "tags": [
+        "configuration",
+        "validation"
+      ],
+      "tested_version_range": null
+    },
+    {
+      "advisory_urls": {
+        "osv": "https://osv.dev/list?q=SQLAlchemy",
+        "pypi": "https://pypi.org/project/SQLAlchemy/"
+      },
+      "alias": "sqlalchemy",
+      "category": "database",
+      "description": "SQL toolkit and ORM.",
+      "distribution_name": "SQLAlchemy",
+      "extra": null,
+      "module_name": "sqlalchemy",
+      "platform_note": "Not covered by AnshPy integration CI yet; consult SQLAlchemy for platform and wheel support.",
+      "python_note": "Not covered by AnshPy integration CI yet; consult SQLAlchemy for supported Python versions.",
+      "source_type": "third-party",
+      "support_tier": "experimental",
+      "tags": [
+        "sql",
+        "database",
+        "orm"
+      ],
+      "tested_version_range": null
+    },
+    {
+      "advisory_urls": {
+        "osv": "https://osv.dev/list?q=alembic",
+        "pypi": "https://pypi.org/project/alembic/"
+      },
+      "alias": "alembic",
+      "category": "database",
+      "description": "Database migration tool for SQLAlchemy.",
+      "distribution_name": "alembic",
+      "extra": null,
+      "module_name": "alembic",
+      "platform_note": "Not covered by AnshPy integration CI yet; consult alembic for platform and wheel support.",
+      "python_note": "Not covered by AnshPy integration CI yet; consult alembic for supported Python versions.",
+      "source_type": "third-party",
+      "support_tier": "experimental",
+      "tags": [
+        "sql",
+        "database",
+        "migrations"
+      ],
+      "tested_version_range": null
+    },
+    {
+      "advisory_urls": {
+        "osv": "https://osv.dev/list?q=redis",
+        "pypi": "https://pypi.org/project/redis/"
+      },
+      "alias": "redis",
+      "category": "database",
+      "description": "Redis client.",
+      "distribution_name": "redis",
+      "extra": null,
+      "module_name": "redis",
+      "platform_note": "Not covered by AnshPy integration CI yet; consult redis for platform and wheel support.",
+      "python_note": "Not covered by AnshPy integration CI yet; consult redis for supported Python versions.",
+      "source_type": "third-party",
+      "support_tier": "experimental",
+      "tags": [
+        "database",
+        "cache"
+      ],
+      "tested_version_range": null
+    },
+    {
+      "advisory_urls": {
+        "osv": "https://osv.dev/list?q=pymongo",
+        "pypi": "https://pypi.org/project/pymongo/"
+      },
+      "alias": "pymongo",
+      "category": "database",
+      "description": "MongoDB client.",
+      "distribution_name": "pymongo",
+      "extra": null,
+      "module_name": "pymongo",
+      "platform_note": "Not covered by AnshPy integration CI yet; consult pymongo for platform and wheel support.",
+      "python_note": "Not covered by AnshPy integration CI yet; consult pymongo for supported Python versions.",
+      "source_type": "third-party",
+      "support_tier": "experimental",
+      "tags": [
+        "database",
+        "mongodb"
+      ],
+      "tested_version_range": null
+    },
+    {
+      "advisory_urls": {
+        "osv": "https://osv.dev/list?q=psycopg",
+        "pypi": "https://pypi.org/project/psycopg/"
+      },
+      "alias": "psycopg",
+      "category": "database",
+      "description": "PostgreSQL adapter.",
+      "distribution_name": "psycopg",
+      "extra": null,
+      "module_name": "psycopg",
+      "platform_note": "Not covered by AnshPy integration CI yet; consult psycopg for platform and wheel support.",
+      "python_note": "Not covered by AnshPy integration CI yet; consult psycopg for supported Python versions.",
+      "source_type": "third-party",
+      "support_tier": "experimental",
+      "tags": [
+        "database",
+        "postgresql"
+      ],
+      "tested_version_range": null
+    },
+    {
+      "advisory_urls": {
+        "osv": "https://osv.dev/list?q=polars",
+        "pypi": "https://pypi.org/project/polars/"
+      },
+      "alias": "polars",
+      "category": "data",
+      "description": "Columnar DataFrame library.",
+      "distribution_name": "polars",
+      "extra": null,
+      "module_name": "polars",
+      "platform_note": "Not covered by AnshPy integration CI yet; consult polars for platform and wheel support.",
+      "python_note": "Not covered by AnshPy integration CI yet; consult polars for supported Python versions.",
+      "source_type": "third-party",
+      "support_tier": "experimental",
+      "tags": [
+        "dataframes",
+        "tabular-data"
+      ],
+      "tested_version_range": null
+    },
+    {
+      "advisory_urls": {
+        "osv": "https://osv.dev/list?q=pyarrow",
+        "pypi": "https://pypi.org/project/pyarrow/"
+      },
+      "alias": "pyarrow",
+      "category": "data",
+      "description": "Apache Arrow implementation for Python.",
+      "distribution_name": "pyarrow",
+      "extra": null,
+      "module_name": "pyarrow",
+      "platform_note": "Not covered by AnshPy integration CI yet; consult pyarrow for platform and wheel support.",
+      "python_note": "Not covered by AnshPy integration CI yet; consult pyarrow for supported Python versions.",
+      "source_type": "third-party",
+      "support_tier": "experimental",
+      "tags": [
+        "columnar",
+        "arrow",
+        "data"
+      ],
+      "tested_version_range": null
+    },
+    {
+      "advisory_urls": {
+        "osv": "https://osv.dev/list?q=scipy",
+        "pypi": "https://pypi.org/project/scipy/"
+      },
+      "alias": "scipy",
+      "category": "science",
+      "description": "Scientific computing algorithms.",
+      "distribution_name": "scipy",
+      "extra": null,
+      "module_name": "scipy",
+      "platform_note": "Not covered by AnshPy integration CI yet; consult scipy for platform and wheel support.",
+      "python_note": "Not covered by AnshPy integration CI yet; consult scipy for supported Python versions.",
+      "source_type": "third-party",
+      "support_tier": "experimental",
+      "tags": [
+        "scientific-computing",
+        "numeric"
+      ],
+      "tested_version_range": null
+    },
+    {
+      "advisory_urls": {
+        "osv": "https://osv.dev/list?q=sympy",
+        "pypi": "https://pypi.org/project/sympy/"
+      },
+      "alias": "sympy",
+      "category": "science",
+      "description": "Symbolic mathematics.",
+      "distribution_name": "sympy",
+      "extra": null,
+      "module_name": "sympy",
+      "platform_note": "Not covered by AnshPy integration CI yet; consult sympy for platform and wheel support.",
+      "python_note": "Not covered by AnshPy integration CI yet; consult sympy for supported Python versions.",
+      "source_type": "third-party",
+      "support_tier": "experimental",
+      "tags": [
+        "symbolic-math",
+        "numeric"
+      ],
+      "tested_version_range": null
+    },
+    {
+      "advisory_urls": {
+        "osv": "https://osv.dev/list?q=matplotlib",
+        "pypi": "https://pypi.org/project/matplotlib/"
+      },
+      "alias": "matplotlib",
+      "category": "visualization",
+      "description": "Static plotting and visualization.",
+      "distribution_name": "matplotlib",
+      "extra": null,
+      "module_name": "matplotlib",
+      "platform_note": "Not covered by AnshPy integration CI yet; consult matplotlib for platform and wheel support.",
+      "python_note": "Not covered by AnshPy integration CI yet; consult matplotlib for supported Python versions.",
+      "source_type": "third-party",
+      "support_tier": "experimental",
+      "tags": [
+        "charts",
+        "plotting"
+      ],
+      "tested_version_range": null
+    },
+    {
+      "advisory_urls": {
+        "osv": "https://osv.dev/list?q=seaborn",
+        "pypi": "https://pypi.org/project/seaborn/"
+      },
+      "alias": "seaborn",
+      "category": "visualization",
+      "description": "Statistical data visualization.",
+      "distribution_name": "seaborn",
+      "extra": null,
+      "module_name": "seaborn",
+      "platform_note": "Not covered by AnshPy integration CI yet; consult seaborn for platform and wheel support.",
+      "python_note": "Not covered by AnshPy integration CI yet; consult seaborn for supported Python versions.",
+      "source_type": "third-party",
+      "support_tier": "experimental",
+      "tags": [
+        "statistics",
+        "plotting"
+      ],
+      "tested_version_range": null
+    },
+    {
+      "advisory_urls": {
+        "osv": "https://osv.dev/list?q=plotly",
+        "pypi": "https://pypi.org/project/plotly/"
+      },
+      "alias": "plotly",
+      "category": "visualization",
+      "description": "Interactive data visualization.",
+      "distribution_name": "plotly",
+      "extra": null,
+      "module_name": "plotly",
+      "platform_note": "Not covered by AnshPy integration CI yet; consult plotly for platform and wheel support.",
+      "python_note": "Not covered by AnshPy integration CI yet; consult plotly for supported Python versions.",
+      "source_type": "third-party",
+      "support_tier": "experimental",
+      "tags": [
+        "interactive",
+        "charts"
+      ],
+      "tested_version_range": null
+    },
+    {
+      "advisory_urls": {
+        "osv": "https://osv.dev/list?q=bokeh",
+        "pypi": "https://pypi.org/project/bokeh/"
+      },
+      "alias": "bokeh",
+      "category": "visualization",
+      "description": "Interactive browser-based visualization.",
+      "distribution_name": "bokeh",
+      "extra": null,
+      "module_name": "bokeh",
+      "platform_note": "Not covered by AnshPy integration CI yet; consult bokeh for platform and wheel support.",
+      "python_note": "Not covered by AnshPy integration CI yet; consult bokeh for supported Python versions.",
+      "source_type": "third-party",
+      "support_tier": "experimental",
+      "tags": [
+        "interactive",
+        "charts"
+      ],
+      "tested_version_range": null
+    },
+    {
+      "advisory_urls": {
+        "osv": "https://osv.dev/list?q=scikit-learn",
+        "pypi": "https://pypi.org/project/scikit-learn/"
+      },
+      "alias": "sklearn",
+      "category": "ml",
+      "description": "Machine learning tools.",
+      "distribution_name": "scikit-learn",
+      "extra": null,
+      "module_name": "sklearn",
+      "platform_note": "Not covered by AnshPy integration CI yet; consult scikit-learn for platform and wheel support.",
+      "python_note": "Not covered by AnshPy integration CI yet; consult scikit-learn for supported Python versions.",
+      "source_type": "third-party",
+      "support_tier": "experimental",
+      "tags": [
+        "machine-learning",
+        "modeling"
+      ],
+      "tested_version_range": null
+    },
+    {
+      "advisory_urls": {
+        "osv": "https://osv.dev/list?q=torch",
+        "pypi": "https://pypi.org/project/torch/"
+      },
+      "alias": "torch",
+      "category": "ml",
+      "description": "Tensor and deep learning framework.",
+      "distribution_name": "torch",
+      "extra": null,
+      "module_name": "torch",
+      "platform_note": "Not covered by AnshPy integration CI yet; consult torch for platform and wheel support.",
+      "python_note": "Not covered by AnshPy integration CI yet; consult torch for supported Python versions.",
+      "source_type": "third-party",
+      "support_tier": "experimental",
+      "tags": [
+        "machine-learning",
+        "deep-learning"
+      ],
+      "tested_version_range": null
+    },
+    {
+      "advisory_urls": {
+        "osv": "https://osv.dev/list?q=tensorflow",
+        "pypi": "https://pypi.org/project/tensorflow/"
+      },
+      "alias": "tensorflow",
+      "category": "ml",
+      "description": "Machine learning platform.",
+      "distribution_name": "tensorflow",
+      "extra": null,
+      "module_name": "tensorflow",
+      "platform_note": "Not covered by AnshPy integration CI yet; consult tensorflow for platform and wheel support.",
+      "python_note": "Not covered by AnshPy integration CI yet; consult tensorflow for supported Python versions.",
+      "source_type": "third-party",
+      "support_tier": "experimental",
+      "tags": [
+        "machine-learning",
+        "deep-learning"
+      ],
+      "tested_version_range": null
+    },
+    {
+      "advisory_urls": {
+        "osv": "https://osv.dev/list?q=keras",
+        "pypi": "https://pypi.org/project/keras/"
+      },
+      "alias": "keras",
+      "category": "ml",
+      "description": "High-level deep learning API.",
+      "distribution_name": "keras",
+      "extra": null,
+      "module_name": "keras",
+      "platform_note": "Not covered by AnshPy integration CI yet; consult keras for platform and wheel support.",
+      "python_note": "Not covered by AnshPy integration CI yet; consult keras for supported Python versions.",
+      "source_type": "third-party",
+      "support_tier": "experimental",
+      "tags": [
+        "machine-learning",
+        "deep-learning"
+      ],
+      "tested_version_range": null
+    },
+    {
+      "advisory_urls": {
+        "osv": "https://osv.dev/list?q=xgboost",
+        "pypi": "https://pypi.org/project/xgboost/"
+      },
+      "alias": "xgboost",
+      "category": "ml",
+      "description": "Gradient-boosted decision trees.",
+      "distribution_name": "xgboost",
+      "extra": null,
+      "module_name": "xgboost",
+      "platform_note": "Not covered by AnshPy integration CI yet; consult xgboost for platform and wheel support.",
+      "python_note": "Not covered by AnshPy integration CI yet; consult xgboost for supported Python versions.",
+      "source_type": "third-party",
+      "support_tier": "experimental",
+      "tags": [
+        "machine-learning",
+        "boosting"
+      ],
+      "tested_version_range": null
+    },
+    {
+      "advisory_urls": {
+        "osv": "https://osv.dev/list?q=lightgbm",
+        "pypi": "https://pypi.org/project/lightgbm/"
+      },
+      "alias": "lightgbm",
+      "category": "ml",
+      "description": "Gradient boosting framework.",
+      "distribution_name": "lightgbm",
+      "extra": null,
+      "module_name": "lightgbm",
+      "platform_note": "Not covered by AnshPy integration CI yet; consult lightgbm for platform and wheel support.",
+      "python_note": "Not covered by AnshPy integration CI yet; consult lightgbm for supported Python versions.",
+      "source_type": "third-party",
+      "support_tier": "experimental",
+      "tags": [
+        "machine-learning",
+        "boosting"
+      ],
+      "tested_version_range": null
+    },
+    {
+      "advisory_urls": {
+        "osv": "https://osv.dev/list?q=catboost",
+        "pypi": "https://pypi.org/project/catboost/"
+      },
+      "alias": "catboost",
+      "category": "ml",
+      "description": "Gradient boosting with categorical features.",
+      "distribution_name": "catboost",
+      "extra": null,
+      "module_name": "catboost",
+      "platform_note": "Not covered by AnshPy integration CI yet; consult catboost for platform and wheel support.",
+      "python_note": "Not covered by AnshPy integration CI yet; consult catboost for supported Python versions.",
+      "source_type": "third-party",
+      "support_tier": "experimental",
+      "tags": [
+        "machine-learning",
+        "boosting"
+      ],
+      "tested_version_range": null
+    },
+    {
+      "advisory_urls": {
+        "osv": "https://osv.dev/list?q=transformers",
+        "pypi": "https://pypi.org/project/transformers/"
+      },
+      "alias": "transformers",
+      "category": "ml",
+      "description": "Transformer models and pipelines.",
+      "distribution_name": "transformers",
+      "extra": null,
+      "module_name": "transformers",
+      "platform_note": "Not covered by AnshPy integration CI yet; consult transformers for platform and wheel support.",
+      "python_note": "Not covered by AnshPy integration CI yet; consult transformers for supported Python versions.",
+      "source_type": "third-party",
+      "support_tier": "experimental",
+      "tags": [
+        "nlp",
+        "models"
+      ],
+      "tested_version_range": null
+    },
+    {
+      "advisory_urls": {
+        "osv": "https://osv.dev/list?q=datasets",
+        "pypi": "https://pypi.org/project/datasets/"
+      },
+      "alias": "datasets",
+      "category": "ml",
+      "description": "Machine learning dataset utilities.",
+      "distribution_name": "datasets",
+      "extra": null,
+      "module_name": "datasets",
+      "platform_note": "Not covered by AnshPy integration CI yet; consult datasets for platform and wheel support.",
+      "python_note": "Not covered by AnshPy integration CI yet; consult datasets for supported Python versions.",
+      "source_type": "third-party",
+      "support_tier": "experimental",
+      "tags": [
+        "datasets",
+        "nlp"
+      ],
+      "tested_version_range": null
+    },
+    {
+      "advisory_urls": {
+        "osv": "https://osv.dev/list?q=tokenizers",
+        "pypi": "https://pypi.org/project/tokenizers/"
+      },
+      "alias": "tokenizers",
+      "category": "ml",
+      "description": "Fast text tokenizers.",
+      "distribution_name": "tokenizers",
+      "extra": null,
+      "module_name": "tokenizers",
+      "platform_note": "Not covered by AnshPy integration CI yet; consult tokenizers for platform and wheel support.",
+      "python_note": "Not covered by AnshPy integration CI yet; consult tokenizers for supported Python versions.",
+      "source_type": "third-party",
+      "support_tier": "experimental",
+      "tags": [
+        "nlp",
+        "tokenization"
+      ],
+      "tested_version_range": null
+    },
+    {
+      "advisory_urls": {
+        "osv": "https://osv.dev/list?q=sentence-transformers",
+        "pypi": "https://pypi.org/project/sentence-transformers/"
+      },
+      "alias": "sentence_transformers",
+      "category": "ml",
+      "description": "Sentence and text embeddings.",
+      "distribution_name": "sentence-transformers",
+      "extra": null,
+      "module_name": "sentence_transformers",
+      "platform_note": "Not covered by AnshPy integration CI yet; consult sentence-transformers for platform and wheel support.",
+      "python_note": "Not covered by AnshPy integration CI yet; consult sentence-transformers for supported Python versions.",
+      "source_type": "third-party",
+      "support_tier": "experimental",
+      "tags": [
+        "embeddings",
+        "nlp"
+      ],
+      "tested_version_range": null
+    },
+    {
+      "advisory_urls": {
+        "osv": "https://osv.dev/list?q=Pillow",
+        "pypi": "https://pypi.org/project/Pillow/"
+      },
+      "alias": "PIL",
+      "category": "image",
+      "description": "Image loading and processing.",
+      "distribution_name": "Pillow",
+      "extra": null,
+      "module_name": "PIL",
+      "platform_note": "Not covered by AnshPy integration CI yet; consult Pillow for platform and wheel support.",
+      "python_note": "Not covered by AnshPy integration CI yet; consult Pillow for supported Python versions.",
+      "source_type": "third-party",
+      "support_tier": "experimental",
+      "tags": [
+        "images",
+        "imaging"
+      ],
+      "tested_version_range": null
+    },
+    {
+      "advisory_urls": {
+        "osv": "https://osv.dev/list?q=opencv-python",
+        "pypi": "https://pypi.org/project/opencv-python/"
+      },
+      "alias": "cv2",
+      "category": "image",
+      "description": "OpenCV computer vision APIs.",
+      "distribution_name": "opencv-python",
+      "extra": null,
+      "module_name": "cv2",
+      "platform_note": "Not covered by AnshPy integration CI yet; consult opencv-python for platform and wheel support.",
+      "python_note": "Not covered by AnshPy integration CI yet; consult opencv-python for supported Python versions.",
+      "source_type": "third-party",
+      "support_tier": "experimental",
+      "tags": [
+        "images",
+        "computer-vision"
+      ],
+      "tested_version_range": null
+    },
+    {
+      "advisory_urls": {
+        "osv": "https://osv.dev/list?q=scikit-image",
+        "pypi": "https://pypi.org/project/scikit-image/"
+      },
+      "alias": "skimage",
+      "category": "image",
+      "description": "Image processing algorithms.",
+      "distribution_name": "scikit-image",
+      "extra": null,
+      "module_name": "skimage",
+      "platform_note": "Not covered by AnshPy integration CI yet; consult scikit-image for platform and wheel support.",
+      "python_note": "Not covered by AnshPy integration CI yet; consult scikit-image for supported Python versions.",
+      "source_type": "third-party",
+      "support_tier": "experimental",
+      "tags": [
+        "images",
+        "scientific-imaging"
+      ],
+      "tested_version_range": null
+    },
+    {
+      "advisory_urls": {
+        "osv": "https://osv.dev/list?q=imageio",
+        "pypi": "https://pypi.org/project/imageio/"
+      },
+      "alias": "imageio",
+      "category": "image",
+      "description": "Image and video input/output.",
+      "distribution_name": "imageio",
+      "extra": null,
+      "module_name": "imageio",
+      "platform_note": "Not covered by AnshPy integration CI yet; consult imageio for platform and wheel support.",
+      "python_note": "Not covered by AnshPy integration CI yet; consult imageio for supported Python versions.",
+      "source_type": "third-party",
+      "support_tier": "experimental",
+      "tags": [
+        "images",
+        "io"
+      ],
+      "tested_version_range": null
+    },
+    {
+      "advisory_urls": {
+        "osv": "https://osv.dev/list?q=librosa",
+        "pypi": "https://pypi.org/project/librosa/"
+      },
+      "alias": "librosa",
+      "category": "audio",
+      "description": "Audio and music analysis.",
+      "distribution_name": "librosa",
+      "extra": null,
+      "module_name": "librosa",
+      "platform_note": "Not covered by AnshPy integration CI yet; consult librosa for platform and wheel support.",
+      "python_note": "Not covered by AnshPy integration CI yet; consult librosa for supported Python versions.",
+      "source_type": "third-party",
+      "support_tier": "experimental",
+      "tags": [
+        "audio",
+        "analysis"
+      ],
+      "tested_version_range": null
+    },
+    {
+      "advisory_urls": {
+        "osv": "https://osv.dev/list?q=soundfile",
+        "pypi": "https://pypi.org/project/soundfile/"
+      },
+      "alias": "soundfile",
+      "category": "audio",
+      "description": "Audio file reading and writing.",
+      "distribution_name": "soundfile",
+      "extra": null,
+      "module_name": "soundfile",
+      "platform_note": "Not covered by AnshPy integration CI yet; consult soundfile for platform and wheel support.",
+      "python_note": "Not covered by AnshPy integration CI yet; consult soundfile for supported Python versions.",
+      "source_type": "third-party",
+      "support_tier": "experimental",
+      "tags": [
+        "audio",
+        "io"
+      ],
+      "tested_version_range": null
+    },
+    {
+      "advisory_urls": {
+        "osv": "https://osv.dev/list?q=openai",
+        "pypi": "https://pypi.org/project/openai/"
+      },
+      "alias": "openai",
+      "category": "ai",
+      "description": "OpenAI API client.",
+      "distribution_name": "openai",
+      "extra": null,
+      "module_name": "openai",
+      "platform_note": "Not covered by AnshPy integration CI yet; consult openai for platform and wheel support.",
+      "python_note": "Not covered by AnshPy integration CI yet; consult openai for supported Python versions.",
+      "source_type": "third-party",
+      "support_tier": "experimental",
+      "tags": [
+        "ai",
+        "api"
+      ],
+      "tested_version_range": null
+    },
+    {
+      "advisory_urls": {
+        "osv": "https://osv.dev/list?q=anthropic",
+        "pypi": "https://pypi.org/project/anthropic/"
+      },
+      "alias": "anthropic",
+      "category": "ai",
+      "description": "Anthropic API client.",
+      "distribution_name": "anthropic",
+      "extra": null,
+      "module_name": "anthropic",
+      "platform_note": "Not covered by AnshPy integration CI yet; consult anthropic for platform and wheel support.",
+      "python_note": "Not covered by AnshPy integration CI yet; consult anthropic for supported Python versions.",
+      "source_type": "third-party",
+      "support_tier": "experimental",
+      "tags": [
+        "ai",
+        "api"
+      ],
+      "tested_version_range": null
+    },
+    {
+      "advisory_urls": {
+        "osv": "https://osv.dev/list?q=boto3",
+        "pypi": "https://pypi.org/project/boto3/"
+      },
+      "alias": "boto3",
+      "category": "cloud",
+      "description": "AWS SDK for Python.",
+      "distribution_name": "boto3",
+      "extra": null,
+      "module_name": "boto3",
+      "platform_note": "Not covered by AnshPy integration CI yet; consult boto3 for platform and wheel support.",
+      "python_note": "Not covered by AnshPy integration CI yet; consult boto3 for supported Python versions.",
+      "source_type": "third-party",
+      "support_tier": "experimental",
+      "tags": [
+        "aws",
+        "cloud"
+      ],
+      "tested_version_range": null
+    },
+    {
+      "advisory_urls": {
+        "osv": "https://osv.dev/list?q=google-cloud-storage",
+        "pypi": "https://pypi.org/project/google-cloud-storage/"
+      },
+      "alias": "gcs",
+      "category": "cloud",
+      "description": "Google Cloud Storage client.",
+      "distribution_name": "google-cloud-storage",
+      "extra": null,
+      "module_name": "google.cloud.storage",
+      "platform_note": "Not covered by AnshPy integration CI yet; consult google-cloud-storage for platform and wheel support.",
+      "python_note": "Not covered by AnshPy integration CI yet; consult google-cloud-storage for supported Python versions.",
+      "source_type": "third-party",
+      "support_tier": "experimental",
+      "tags": [
+        "gcp",
+        "cloud",
+        "storage"
+      ],
+      "tested_version_range": null
+    },
+    {
+      "advisory_urls": {
+        "osv": "https://osv.dev/list?q=azure-identity",
+        "pypi": "https://pypi.org/project/azure-identity/"
+      },
+      "alias": "azure_identity",
+      "category": "cloud",
+      "description": "Azure identity credentials and authentication.",
+      "distribution_name": "azure-identity",
+      "extra": null,
+      "module_name": "azure.identity",
+      "platform_note": "Not covered by AnshPy integration CI yet; consult azure-identity for platform and wheel support.",
+      "python_note": "Not covered by AnshPy integration CI yet; consult azure-identity for supported Python versions.",
+      "source_type": "third-party",
+      "support_tier": "experimental",
+      "tags": [
+        "azure",
+        "cloud",
+        "identity"
+      ],
+      "tested_version_range": null
+    },
+    {
+      "advisory_urls": {
+        "osv": "https://osv.dev/list?q=beautifulsoup4",
+        "pypi": "https://pypi.org/project/beautifulsoup4/"
+      },
+      "alias": "bs4",
+      "category": "web",
+      "description": "HTML and XML parsing.",
+      "distribution_name": "beautifulsoup4",
+      "extra": null,
+      "module_name": "bs4",
+      "platform_note": "Not covered by AnshPy integration CI yet; consult beautifulsoup4 for platform and wheel support.",
+      "python_note": "Not covered by AnshPy integration CI yet; consult beautifulsoup4 for supported Python versions.",
+      "source_type": "third-party",
+      "support_tier": "experimental",
+      "tags": [
+        "html",
+        "parsing",
+        "scraping"
+      ],
+      "tested_version_range": null
+    },
+    {
+      "advisory_urls": {
+        "osv": "https://osv.dev/list?q=lxml",
+        "pypi": "https://pypi.org/project/lxml/"
+      },
+      "alias": "lxml",
+      "category": "web",
+      "description": "Fast XML and HTML processing.",
+      "distribution_name": "lxml",
+      "extra": null,
+      "module_name": "lxml",
+      "platform_note": "Not covered by AnshPy integration CI yet; consult lxml for platform and wheel support.",
+      "python_note": "Not covered by AnshPy integration CI yet; consult lxml for supported Python versions.",
+      "source_type": "third-party",
+      "support_tier": "experimental",
+      "tags": [
+        "html",
+        "xml",
+        "parsing"
+      ],
+      "tested_version_range": null
+    },
+    {
+      "advisory_urls": {
+        "osv": "https://osv.dev/list?q=Scrapy",
+        "pypi": "https://pypi.org/project/Scrapy/"
+      },
+      "alias": "scrapy",
+      "category": "web",
+      "description": "Web crawling and scraping framework.",
+      "distribution_name": "Scrapy",
+      "extra": null,
+      "module_name": "scrapy",
+      "platform_note": "Not covered by AnshPy integration CI yet; consult Scrapy for platform and wheel support.",
+      "python_note": "Not covered by AnshPy integration CI yet; consult Scrapy for supported Python versions.",
+      "source_type": "third-party",
+      "support_tier": "experimental",
+      "tags": [
+        "scraping",
+        "crawling"
+      ],
+      "tested_version_range": null
+    },
+    {
+      "advisory_urls": {
+        "osv": "https://osv.dev/list?q=selenium",
+        "pypi": "https://pypi.org/project/selenium/"
+      },
+      "alias": "selenium",
+      "category": "web",
+      "description": "Browser automation toolkit.",
+      "distribution_name": "selenium",
+      "extra": null,
+      "module_name": "selenium",
+      "platform_note": "Not covered by AnshPy integration CI yet; consult selenium for platform and wheel support.",
+      "python_note": "Not covered by AnshPy integration CI yet; consult selenium for supported Python versions.",
+      "source_type": "third-party",
+      "support_tier": "experimental",
+      "tags": [
+        "browser",
+        "automation"
+      ],
+      "tested_version_range": null
+    },
+    {
+      "advisory_urls": {
+        "osv": "https://osv.dev/list?q=playwright",
+        "pypi": "https://pypi.org/project/playwright/"
+      },
+      "alias": "playwright",
+      "category": "web",
+      "description": "Browser automation toolkit.",
+      "distribution_name": "playwright",
+      "extra": null,
+      "module_name": "playwright",
+      "platform_note": "Not covered by AnshPy integration CI yet; consult playwright for platform and wheel support.",
+      "python_note": "Not covered by AnshPy integration CI yet; consult playwright for supported Python versions.",
+      "source_type": "third-party",
+      "support_tier": "experimental",
+      "tags": [
+        "browser",
+        "automation"
+      ],
+      "tested_version_range": null
+    },
+    {
+      "advisory_urls": {
+        "osv": "https://osv.dev/list?q=PyYAML",
+        "pypi": "https://pypi.org/project/PyYAML/"
+      },
+      "alias": "yaml",
+      "category": "configuration",
+      "description": "YAML parsing and writing.",
+      "distribution_name": "PyYAML",
+      "extra": null,
+      "module_name": "yaml",
+      "platform_note": "Not covered by AnshPy integration CI yet; consult PyYAML for platform and wheel support.",
+      "python_note": "Not covered by AnshPy integration CI yet; consult PyYAML for supported Python versions.",
+      "source_type": "third-party",
+      "support_tier": "experimental",
+      "tags": [
+        "yaml",
+        "serialization"
+      ],
+      "tested_version_range": null
+    },
+    {
+      "advisory_urls": {
+        "osv": "https://osv.dev/list?q=python-dotenv",
+        "pypi": "https://pypi.org/project/python-dotenv/"
+      },
+      "alias": "dotenv",
+      "category": "configuration",
+      "description": "Load environment variables from files.",
+      "distribution_name": "python-dotenv",
+      "extra": null,
+      "module_name": "dotenv",
+      "platform_note": "Not covered by AnshPy integration CI yet; consult python-dotenv for platform and wheel support.",
+      "python_note": "Not covered by AnshPy integration CI yet; consult python-dotenv for supported Python versions.",
+      "source_type": "third-party",
+      "support_tier": "experimental",
+      "tags": [
+        "environment",
+        "configuration"
+      ],
+      "tested_version_range": null
+    },
+    {
+      "advisory_urls": {
+        "osv": "https://osv.dev/list?q=rich",
+        "pypi": "https://pypi.org/project/rich/"
+      },
+      "alias": "rich",
+      "category": "devtools",
+      "description": "Rich text and formatting for terminals.",
+      "distribution_name": "rich",
+      "extra": null,
+      "module_name": "rich",
+      "platform_note": "Not covered by AnshPy integration CI yet; consult rich for platform and wheel support.",
+      "python_note": "Not covered by AnshPy integration CI yet; consult rich for supported Python versions.",
+      "source_type": "third-party",
+      "support_tier": "experimental",
+      "tags": [
+        "terminal",
+        "formatting"
+      ],
+      "tested_version_range": null
+    },
+    {
+      "advisory_urls": {
+        "osv": "https://osv.dev/list?q=typer",
+        "pypi": "https://pypi.org/project/typer/"
+      },
+      "alias": "typer",
+      "category": "devtools",
+      "description": "CLI applications using Python type hints.",
+      "distribution_name": "typer",
+      "extra": null,
+      "module_name": "typer",
+      "platform_note": "Not covered by AnshPy integration CI yet; consult typer for platform and wheel support.",
+      "python_note": "Not covered by AnshPy integration CI yet; consult typer for supported Python versions.",
+      "source_type": "third-party",
+      "support_tier": "experimental",
+      "tags": [
+        "cli",
+        "arguments"
+      ],
+      "tested_version_range": null
+    },
+    {
+      "advisory_urls": {
+        "osv": "https://osv.dev/list?q=click",
+        "pypi": "https://pypi.org/project/click/"
+      },
+      "alias": "click",
+      "category": "devtools",
+      "description": "Composable command-line interfaces.",
+      "distribution_name": "click",
+      "extra": null,
+      "module_name": "click",
+      "platform_note": "Not covered by AnshPy integration CI yet; consult click for platform and wheel support.",
+      "python_note": "Not covered by AnshPy integration CI yet; consult click for supported Python versions.",
+      "source_type": "third-party",
+      "support_tier": "experimental",
+      "tags": [
+        "cli",
+        "arguments"
+      ],
+      "tested_version_range": null
+    },
+    {
+      "advisory_urls": {
+        "osv": "https://osv.dev/list?q=pytest",
+        "pypi": "https://pypi.org/project/pytest/"
+      },
+      "alias": "pytest",
+      "category": "testing",
+      "description": "Python testing framework.",
+      "distribution_name": "pytest",
+      "extra": null,
+      "module_name": "pytest",
+      "platform_note": "Not covered by AnshPy integration CI yet; consult pytest for platform and wheel support.",
+      "python_note": "Not covered by AnshPy integration CI yet; consult pytest for supported Python versions.",
+      "source_type": "third-party",
+      "support_tier": "experimental",
+      "tags": [
+        "testing",
+        "test-runner"
+      ],
+      "tested_version_range": null
+    },
+    {
+      "advisory_urls": {
+        "osv": "https://osv.dev/list?q=hypothesis",
+        "pypi": "https://pypi.org/project/hypothesis/"
+      },
+      "alias": "hypothesis",
+      "category": "testing",
+      "description": "Property-based testing.",
+      "distribution_name": "hypothesis",
+      "extra": null,
+      "module_name": "hypothesis",
+      "platform_note": "Not covered by AnshPy integration CI yet; consult hypothesis for platform and wheel support.",
+      "python_note": "Not covered by AnshPy integration CI yet; consult hypothesis for supported Python versions.",
+      "source_type": "third-party",
+      "support_tier": "experimental",
+      "tags": [
+        "testing",
+        "property-based"
+      ],
+      "tested_version_range": null
+    },
+    {
+      "advisory_urls": {
+        "osv": "https://osv.dev/list?q=Jinja2",
+        "pypi": "https://pypi.org/project/Jinja2/"
+      },
+      "alias": "jinja2",
+      "category": "template",
+      "description": "Template rendering engine.",
+      "distribution_name": "Jinja2",
+      "extra": null,
+      "module_name": "jinja2",
+      "platform_note": "Not covered by AnshPy integration CI yet; consult Jinja2 for platform and wheel support.",
+      "python_note": "Not covered by AnshPy integration CI yet; consult Jinja2 for supported Python versions.",
+      "source_type": "third-party",
+      "support_tier": "experimental",
+      "tags": [
+        "templates",
+        "text"
+      ],
+      "tested_version_range": null
+    },
+    {
+      "advisory_urls": {
+        "osv": "https://osv.dev/list?q=orjson",
+        "pypi": "https://pypi.org/project/orjson/"
+      },
+      "alias": "orjson",
+      "category": "data",
+      "description": "Fast JSON serialization.",
+      "distribution_name": "orjson",
+      "extra": null,
+      "module_name": "orjson",
+      "platform_note": "Not covered by AnshPy integration CI yet; consult orjson for platform and wheel support.",
+      "python_note": "Not covered by AnshPy integration CI yet; consult orjson for supported Python versions.",
+      "source_type": "third-party",
+      "support_tier": "experimental",
+      "tags": [
+        "json",
+        "serialization"
+      ],
+      "tested_version_range": null
+    },
+    {
+      "advisory_urls": {
+        "osv": "https://osv.dev/list?q=python-dateutil",
+        "pypi": "https://pypi.org/project/python-dateutil/"
+      },
+      "alias": "dateutil",
+      "category": "dates",
+      "description": "Extensions for date and time handling.",
+      "distribution_name": "python-dateutil",
+      "extra": null,
+      "module_name": "dateutil",
+      "platform_note": "Not covered by AnshPy integration CI yet; consult python-dateutil for platform and wheel support.",
+      "python_note": "Not covered by AnshPy integration CI yet; consult python-dateutil for supported Python versions.",
+      "source_type": "third-party",
+      "support_tier": "experimental",
+      "tags": [
+        "dates",
+        "time"
+      ],
+      "tested_version_range": null
+    }
+  ],
+  "package_version": "0.1.0",
+  "registry_version": "1.0.0",
+  "schema_version": 1
+}

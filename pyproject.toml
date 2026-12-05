@@ -1,0 +1,71 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "anshpy"
+version = "0.1.0"
+description = "A lightweight lazy namespace for selected Python packages"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+]
+dependencies = []
+
+[project.scripts]
+anshpy = "anshpy.cli:main"
+
+[project.urls]
+Repository = "https://github.com/thebeast00001/unipy"
+Issues = "https://github.com/thebeast00001/unipy/issues"
+
+[project.optional-dependencies]
+numpy = ["numpy"]
+pandas = ["pandas"]
+requests = ["requests"]
+test = ["pytest>=8"]
+repl = ["prompt-toolkit>=3.0.50"]
+wheel = ["packaging>=26.1"]
+dev = [
+    "pytest>=8",
+    "ruff>=0.8",
+    "mypy>=1.10",
+    "build>=1.2",
+    "packaging>=26.1",
+    "prompt-toolkit>=3.0.50",
+]
+
+[tool.anshpy.plugins]
+allow = []
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+anshpy = ["py.typed", "*.pyi", "_compatibility.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "."]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP"]
+
+[tool.mypy]
+python_version = "3.11"
+files = ["src/anshpy"]
+strict = true

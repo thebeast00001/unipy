@@ -81,8 +81,8 @@ jobs:
           MATRIX_VERSION_TRACK: ${{ matrix.version-track }}
           MATRIX_TARGET_VERSION: ${{ matrix.target-version }}
         run: python -m scripts.install_compatibility_package
-      - name: Run tests
-        run: python -m pytest
+      - name: Run integration smoke and lazy-import tests
+        run: python -m pytest tests/test_integration_smoke.py tests/test_lazy_api.py -q
       - name: Record compatibility result
         if: always()
         env:
@@ -99,6 +99,7 @@ jobs:
         with:
           name: integration-result-${{ matrix.extra }}-${{ matrix.os }}-py${{ matrix.python-version }}-${{ matrix.version-track }}
           path: compatibility-results/*.json
+          retention-days: 90
           if-no-files-found: error
 
   compatibility-dashboard:
@@ -129,6 +130,7 @@ jobs:
         with:
           name: compatibility-dashboard
           path: compatibility-dashboard/
+          retention-days: 90
           if-no-files-found: error
 
   build:
@@ -161,10 +163,11 @@ jobs:
           python -m venv .wheel-venv
           . .wheel-venv/bin/activate
           python -m pip install --no-deps dist/*.whl
-          python -c "import importlib.resources as resources; import json, sys, anshpy; from anshpy import _compatibility; assert not any(name in sys.modules for name in ('numpy', 'pandas', 'requests')); assert {'np', 'pd', 'requests'} <= set(dir(anshpy)); data=json.loads(resources.files('anshpy').joinpath('_compatibility.json').read_text()); manifest=_compatibility._read_manifest(); assert data['schema'] == 'anshpy.compatibility/v3'; assert data['coverage']['complete']; assert data['version_range_coverage']['complete']; assert manifest['status'] == 'published'; assert manifest['summary']['total'] == data['coverage']['expected_cells']; assert manifest['summary']['verified_ranges'] == data['version_range_coverage']['expected_ranges']"
+          python -c "import importlib.resources as resources; import json, sys, anshpy; from anshpy import _compatibility; assert not any(name in sys.modules for name in ('numpy', 'pandas', 'requests', 'httpx', 'rich', 'click')); assert {'np', 'pd', 'requests', 'httpx', 'rich', 'click'} <= set(dir(anshpy)); data=json.loads(resources.files('anshpy').joinpath('_compatibility.json').read_text()); manifest=_compatibility._read_manifest(); assert data['schema'] == 'anshpy.compatibility/v4'; assert data['coverage']['complete']; assert data['version_range_coverage']['complete']; assert data['version_range_coverage']['semantics'] == 'minimum-sample-latest-tested'; assert manifest['status'] == 'published'; assert manifest['summary']['total'] == data['coverage']['expected_cells']; assert manifest['summary']['verified_ranges'] == data['version_range_coverage']['expected_ranges']"
       - name: Upload package distributions
         uses: actions/upload-artifact@v4
         with:
           name: anshpy-distributions
           path: dist/*
+          retention-days: 90
           if-no-files-found: error

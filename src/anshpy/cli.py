@@ -135,10 +135,16 @@ def _tested_range_text(value: object, coverage: object) -> str:
         and coverage["expected_ranges"] > 0
     ):
         status = "verified" if coverage.get("complete") is True else "incomplete"
+        semantics = coverage.get("semantics")
+        tested_set = (
+            "minimum/sample/latest release sets"
+            if semantics == "minimum-sample-latest-tested"
+            else "minimum/latest endpoint pairs"
+        )
         return (
             f"{status}: {coverage.get('verified_ranges', 0)}/"
-            f"{coverage['expected_ranges']} minimum/latest endpoint pairs; "
-            "intermediate versions are not exhaustive"
+            f"{coverage['expected_ranges']} {tested_set}; "
+            "other intermediate versions are not exhaustive"
         )
     return "not recorded"
 

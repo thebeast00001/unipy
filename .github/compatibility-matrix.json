@@ -1,20 +1,41 @@
 {
-  "schema": "anshpy.compatibility-matrix/v2",
+  "schema": "anshpy.compatibility-matrix/v3",
   "extras": {
     "numpy": {
       "alias": "np",
       "distribution": "numpy",
-      "minimum_version": "2.3.5"
+      "minimum_version": "2.3.5",
+      "sample_version": "2.4.1"
     },
     "pandas": {
       "alias": "pd",
       "distribution": "pandas",
-      "minimum_version": "3.0.0"
+      "minimum_version": "3.0.0",
+      "sample_version": "3.1.0"
     },
     "requests": {
       "alias": "requests",
       "distribution": "requests",
-      "minimum_version": "2.33.0"
+      "minimum_version": "2.33.0",
+      "sample_version": "2.33.1"
+    },
+    "httpx": {
+      "alias": "httpx",
+      "distribution": "httpx",
+      "minimum_version": "0.27.2",
+      "sample_version": "0.28.1"
+    },
+    "rich": {
+      "alias": "rich",
+      "distribution": "rich",
+      "minimum_version": "13.9.4",
+      "sample_version": "14.2.0"
+    },
+    "click": {
+      "alias": "click",
+      "distribution": "click",
+      "minimum_version": "8.1.8",
+      "sample_version": "8.2.1"
     }
   },
   "platforms": [
@@ -30,6 +51,7 @@
   ],
   "version_tracks": [
     "minimum",
+    "sample",
     "latest"
   ]
 }

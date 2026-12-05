@@ -25,9 +25,9 @@ import sys
 before = set(sys.modules)
 import anshpy
 
-roots = {"numpy", "pandas", "requests", "random"}
+roots = {"numpy", "pandas", "requests", "httpx", "rich", "click", "random"}
 assert not any(name.partition(".")[0] in roots for name in set(sys.modules) - before)
-assert all(alias in dir(anshpy) for alias in ("np", "pd", "requests"))
+assert all(alias in dir(anshpy) for alias in ("np", "pd", "requests", "httpx", "rich", "click"))
 assert "random" in dir(anshpy)
 assert not any(name.partition(".")[0] in roots for name in set(sys.modules) - before)
 """

@@ -130,7 +130,12 @@ def _read_results(
         if versioned_matrix:
             track = payload.get("version_track")
             requested_version = payload.get("requested_version")
-            if track not in {"minimum", "latest"}:
+            allowed_tracks = {"minimum", "latest"}
+            if expected is not None and any(
+                cell.get("version_track") == "sample" for cell in expected
+            ):
+                allowed_tracks.add("sample")
+            if not isinstance(track, str) or track not in allowed_tracks:
                 raise ValueError(f"Compatibility result {path} has an invalid version track")
             if requested_version is not None and (
                 not isinstance(requested_version, str) or not requested_version.strip()
@@ -184,18 +189,22 @@ def _read_results(
                         f"Compatibility result for {identity!r} has an unexpected requested version"
                     )
                 if (
-                    identity[-1] == "minimum"
+                    identity[-1] in {"minimum", "sample"}
                     and payload["outcome"] == "success"
                     and payload["installed_version"] != expected_cell["requested_version"]
                 ):
-                    raise ValueError(
-                        "Minimum compatibility result "
-                        f"for {identity!r} did not install its exact floor"
-                    )
+                    label = "Floor" if identity[-1] == "minimum" else "Sample"
+                    raise ValueError(f"{label} compatibility result for {identity!r} "
+                                     "did not install its exact requested version")
                 if identity[-1] == "latest" and payload["outcome"] == "success":
-                    minimum_cell = expected_by_identity.get((*identity[:-1], "minimum"))
+                    floor_track = (
+                        "sample"
+                        if (*identity[:-1], "sample") in expected_by_identity
+                        else "minimum"
+                    )
+                    floor_cell = expected_by_identity.get((*identity[:-1], floor_track))
                     minimum_version = (
-                        minimum_cell["requested_version"] if minimum_cell is not None else None
+                        floor_cell["requested_version"] if floor_cell is not None else None
                     )
                     if not isinstance(minimum_version, str) or not version_at_least(
                         payload["installed_version"], minimum_version
@@ -226,8 +235,13 @@ def build_dashboard(
     """Validate CI result artifacts and write a static HTML/JSON dashboard."""
     expected = expected_cells(matrix) if matrix is not None else None
     records = _read_results(source, expected=expected)
-    versioned_matrix = (
-        matrix is not None and matrix.get("schema") == "anshpy.compatibility-matrix/v2"
+    matrix_schema = matrix.get("schema") if matrix is not None else None
+    versioned_matrix = isinstance(matrix_schema, str) and matrix_schema in {
+        "anshpy.compatibility-matrix/v2",
+        "anshpy.compatibility-matrix/v3",
+    }
+    sampled_matrix = matrix_schema == (
+        "anshpy.compatibility-matrix/v3"
     )
     counts = {
         "total": len(records),
@@ -284,39 +298,71 @@ def build_dashboard(
                     for python_version in matrix["python_versions"]:
                         identity = (alias, platform, python_version)
                         minimum_record = records_by_identity.get((*identity, "minimum"))
+                        sample_record = (
+                            records_by_identity.get((*identity, "sample"))
+                            if sampled_matrix
+                            else None
+                        )
                         latest_record = records_by_identity.get((*identity, "latest"))
                         minimum_installed = (
                             minimum_record["installed_version"] if minimum_record else None
+                        )
+                        sample_installed = (
+                            sample_record["installed_version"] if sample_record else None
                         )
                         latest_installed = (
                             latest_record["installed_version"] if latest_record else None
                         )
                         verified = bool(
                             minimum_record
+                            and (not sampled_matrix or sample_record)
                             and latest_record
                             and minimum_record["outcome"] == "success"
+                            and (
+                                not sampled_matrix or sample_record["outcome"] == "success"
+                            )
                             and latest_record["outcome"] == "success"
                             and minimum_installed == minimum_version
-                            and version_at_least(latest_installed, minimum_version)
+                            and (
+                                not sampled_matrix
+                                or sample_installed == integration["sample_version"]
+                            )
+                            and version_at_least(
+                                latest_installed,
+                                integration["sample_version"]
+                                if sampled_matrix
+                                else minimum_version,
+                            )
                         )
-                        version_evidence.append(
-                            {
-                                "alias": alias,
-                                "distribution": distribution,
-                                "platform": platform,
-                                "python_version": python_version,
-                                "minimum_requested_version": minimum_version,
-                                "minimum_installed_version": minimum_installed,
-                                "minimum_outcome": (
-                                    minimum_record["outcome"] if minimum_record else "missing"
-                                ),
-                                "latest_installed_version": latest_installed,
-                                "latest_outcome": (
-                                    latest_record["outcome"] if latest_record else "missing"
-                                ),
-                                "verified": verified,
-                            }
-                        )
+                        evidence_row = {
+                            "alias": alias,
+                            "distribution": distribution,
+                            "platform": platform,
+                            "python_version": python_version,
+                            "minimum_requested_version": minimum_version,
+                            "minimum_installed_version": minimum_installed,
+                            "minimum_outcome": (
+                                minimum_record["outcome"] if minimum_record else "missing"
+                            ),
+                            "latest_installed_version": latest_installed,
+                            "latest_outcome": (
+                                latest_record["outcome"] if latest_record else "missing"
+                            ),
+                            "verified": verified,
+                        }
+                        if sampled_matrix:
+                            evidence_row.update(
+                                {
+                                    "sample_requested_version": integration["sample_version"],
+                                    "sample_installed_version": sample_installed,
+                                    "sample_outcome": (
+                                        sample_record["outcome"]
+                                        if sample_record
+                                        else "missing"
+                                    ),
+                                }
+                            )
+                        version_evidence.append(evidence_row)
             version_evidence.sort(
                 key=lambda item: (item["alias"], item["platform"], item["python_version"])
             )
@@ -327,15 +373,23 @@ def build_dashboard(
                 "unverified_ranges": len(version_evidence) - verified_ranges,
                 "complete": bool(version_evidence)
                 and verified_ranges == len(version_evidence),
-                "semantics": "minimum-and-latest-endpoints-tested",
+                "semantics": (
+                    "minimum-sample-latest-tested"
+                    if sampled_matrix
+                    else "minimum-and-latest-endpoints-tested"
+                ),
                 "intermediate_versions_exhaustively_tested": False,
             }
             counts["expected_ranges"] = len(version_evidence)
             counts["verified_ranges"] = verified_ranges
             counts["unverified_ranges"] = len(version_evidence) - verified_ranges
             dashboard = {
-                "schema": "anshpy.compatibility/v3",
-                "schema_version": 3,
+                "schema": (
+                    "anshpy.compatibility/v4"
+                    if sampled_matrix
+                    else "anshpy.compatibility/v3"
+                ),
+                "schema_version": 4 if sampled_matrix else 3,
                 "generated_at": datetime.now(UTC).isoformat(),
                 "expected_matrix": matrix,
                 "coverage": coverage,
@@ -399,9 +453,9 @@ def build_dashboard(
         else ""
     )
     version_coverage_line = (
-        f"<p>Version endpoints verified: {version_range_coverage['verified_ranges']} / "
+        f"<p>Version ranges verified: {version_range_coverage['verified_ranges']} / "
         f"{version_range_coverage['expected_ranges']} environment pairs. "
-        "Intermediate versions are not exhaustively tested.</p>"
+        "Other intermediate versions are not exhaustively tested.</p>"
         if version_range_coverage is not None
         else ""
     )
@@ -417,6 +471,8 @@ def build_dashboard(
         f"<td>{html.escape(item['python_version'])}</td>"
         f"<td>{html.escape(item['minimum_requested_version'])}</td>"
         f"<td>{html.escape(item['minimum_installed_version'] or 'not installed')}</td>"
+        f"<td>{html.escape(item.get('sample_requested_version', 'not sampled'))}</td>"
+        f"<td>{html.escape(item.get('sample_installed_version') or 'not installed')}</td>"
         f"<td>{html.escape(item['latest_installed_version'] or 'not installed')}</td>"
         f"<td>{'verified' if item['verified'] else 'unverified'}</td>"
         "</tr>"
@@ -424,10 +480,11 @@ def build_dashboard(
     )
     version_section = (
         "<h2>Tested package-version endpoints</h2>"
-        "<p>Each row tests the configured minimum and pip's latest compatible release. "
-        "Intermediate versions are not individually tested.</p>"
+        "<p>Each row tests the configured minimum, a fixed intermediate sample, and pip's "
+        "latest compatible release. Other intermediate versions are not individually tested.</p>"
         "<table><thead><tr><th>Alias</th><th>Runner</th><th>Python</th>"
-        "<th>Minimum requested</th><th>Minimum installed</th><th>Latest installed</th>"
+        "<th>Minimum requested</th><th>Minimum installed</th>"
+        "<th>Sample requested</th><th>Sample installed</th><th>Latest installed</th>"
         f"<th>Status</th></tr></thead><tbody>{version_rows}</tbody></table>"
         if version_evidence
         else ""
@@ -454,9 +511,9 @@ th{{background:#f2f5fa}}
 <body>
 <h1>AnshPy compatibility dashboard</h1>
 <p>CI observations from this workflow run. Exact installed versions and tested
-Python/platform/version-track cells are recorded. Version-range evidence checks
-the configured minimum and latest compatible endpoints; it does not assert that
-every version between them was individually tested.</p>
+Python/platform/version-track cells are recorded. Version evidence reflects the
+configured floor, sample release, and latest compatible release; it does not
+assert that every version between them was individually tested.</p>
 <p>Results: {counts['total']} total, {counts['passed']} passed,
 {counts['failed']} failed, {counts['cancelled']} cancelled,
 {counts['unknown']} unknown.</p>
@@ -484,9 +541,9 @@ every version between them was individually tested.</p>
                 )
             if version_range_coverage is not None:
                 stream.write(
-                    f"Version endpoints verified: {version_range_coverage['verified_ranges']} / "
+                    f"Version ranges verified: {version_range_coverage['verified_ranges']} / "
                     f"{version_range_coverage['expected_ranges']} environment pairs. "
-                    "Intermediate versions are not exhaustively tested.\n\n"
+                    "Other intermediate versions are not exhaustively tested.\n\n"
                 )
             stream.write("Download the `compatibility-dashboard` artifact for HTML and JSON.\n")
     return dashboard

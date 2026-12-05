@@ -252,7 +252,12 @@ def check(
                         "code": "version-range-incomplete",
                         "message": (
                             f"{version_range_coverage.get('unverified_ranges', 0)} "
-                            "minimum/latest endpoint pair(s) are not verified."
+                            + (
+                                "minimum/sample/latest release set(s) are not verified."
+                                if version_range_coverage.get("semantics")
+                                == "minimum-sample-latest-tested"
+                                else "minimum/latest endpoint pair(s) are not verified."
+                            )
                         ),
                     }
                 )

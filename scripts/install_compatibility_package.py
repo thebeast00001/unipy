@@ -10,7 +10,7 @@ from .compatibility_matrix import load_matrix
 
 
 def main() -> int:
-    """Install either the configured floor or pip's latest compatible release."""
+    """Install one exact configured sample or pip's latest compatible release."""
     try:
         matrix = load_matrix()
     except ValueError as error:
@@ -25,18 +25,30 @@ def main() -> int:
 
     track = os.environ.get("MATRIX_VERSION_TRACK", "").strip()
     if track not in matrix["version_tracks"]:
-        print("MATRIX_VERSION_TRACK must be minimum or latest.", file=sys.stderr)
+        print("MATRIX_VERSION_TRACK must be minimum, sample, or latest.", file=sys.stderr)
         return 2
 
     minimum_version = integration["minimum_version"]
-    configured_target = minimum_version if track == "minimum" else ""
+    configured_target = (
+        minimum_version
+        if track == "minimum"
+        else integration["sample_version"]
+        if track == "sample"
+        else ""
+    )
     requested_target = os.environ.get("MATRIX_TARGET_VERSION", "")
     if requested_target != configured_target:
         print("MATRIX_TARGET_VERSION does not match the configured version track.", file=sys.stderr)
         return 2
 
     requirement = integration["distribution"]
-    requirement += f"=={minimum_version}" if track == "minimum" else f">={minimum_version}"
+    requirement += (
+        f"=={minimum_version}"
+        if track == "minimum"
+        else f"=={integration['sample_version']}"
+        if track == "sample"
+        else f">={integration.get('sample_version', minimum_version)}"
+    )
     command = [
         sys.executable,
         "-m",

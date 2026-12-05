@@ -44,7 +44,11 @@ def main() -> int:
     if version_track not in matrix["version_tracks"]:
         raise SystemExit("MATRIX_VERSION_TRACK must name a configured version track.")
     requested_version = (
-        integration["minimum_version"] if version_track == "minimum" else None
+        integration["minimum_version"]
+        if version_track == "minimum"
+        else integration["sample_version"]
+        if version_track == "sample"
+        else None
     )
     expected_target = requested_version or ""
     if os.environ.get("MATRIX_TARGET_VERSION", "") != expected_target:
@@ -59,11 +63,15 @@ def main() -> int:
     status = os.environ.get("CI_STATUS", "unknown").strip().casefold()
     if status not in {"success", "failure", "cancelled"}:
         status = "unknown"
-    minimum_version = integration["minimum_version"]
     if status == "success" and (
         version is None
-        or (version_track == "minimum" and version != requested_version)
-        or (version_track == "latest" and not version_at_least(version, minimum_version))
+        or (version_track in {"minimum", "sample"} and version != requested_version)
+        or (
+            version_track == "latest"
+            and not version_at_least(
+                version, integration.get("sample_version", integration["minimum_version"])
+            )
+        )
     ):
         status = "failure"
     record = {

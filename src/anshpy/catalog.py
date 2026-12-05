@@ -163,9 +163,17 @@ def passport(alias: str) -> dict[str, Any]:
         and type(range_coverage.get("expected_ranges")) is int
         and range_coverage["expected_ranges"] > 0
     )
+    sampled_evidence = (
+        isinstance(range_coverage, dict)
+        and range_coverage.get("semantics") == "minimum-sample-latest-tested"
+    )
     tested_range_status = (
         "not-applicable"
         if spec.distribution_name is None
+        else "sample-tested"
+        if sampled_evidence and endpoint_ranges_verified
+        else "sample-incomplete"
+        if sampled_evidence and endpoint_ranges_reported
         else "endpoint-tested"
         if endpoint_ranges_verified
         else "endpoint-incomplete"

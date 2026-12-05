@@ -29,9 +29,12 @@ Repository = "https://github.com/thebeast00001/unipy"
 Issues = "https://github.com/thebeast00001/unipy/issues"
 
 [project.optional-dependencies]
-numpy = ["numpy"]
-pandas = ["pandas"]
-requests = ["requests"]
+numpy = ["numpy>=2.3.5"]
+pandas = ["pandas>=3.0.0"]
+requests = ["requests>=2.33.0"]
+httpx = ["httpx>=0.27.2"]
+rich = ["rich>=13.9.4"]
+click = ["click>=8.1.8"]
 test = ["pytest>=8"]
 repl = ["prompt-toolkit>=3.0.50"]
 wheel = ["packaging>=26.1"]

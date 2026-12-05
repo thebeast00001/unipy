@@ -5,6 +5,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from scripts.build_compatibility_dashboard import build_dashboard
 
 from anshpy import _compatibility as compatibility
 from anshpy import catalog
@@ -208,6 +209,71 @@ def make_manifest_v3(*results: dict[str, object]) -> dict[str, Any]:
 
 def write_manifest(path: Path, manifest: dict[str, Any]) -> None:
     path.write_text(json.dumps(manifest), encoding="utf-8")
+
+
+def test_v4_manifest_validates_sampled_version_evidence_offline(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    source = tmp_path / "results"
+    source.mkdir()
+    matrix = {
+        "schema": "anshpy.compatibility-matrix/v3",
+        "extras": {
+            "httpx": {
+                "alias": "httpx",
+                "distribution": "httpx",
+                "minimum_version": "0.27.2",
+                "sample_version": "0.28.1",
+            }
+        },
+        "platforms": ["ubuntu-latest"],
+        "python_versions": ["3.11"],
+        "version_tracks": ["minimum", "sample", "latest"],
+    }
+    for track, version, requested in (
+        ("minimum", "0.27.2", "0.27.2"),
+        ("sample", "0.28.1", "0.28.1"),
+        ("latest", "0.29.0", None),
+    ):
+        result = {
+            "schema_version": 2,
+            "alias": "httpx",
+            "distribution": "httpx",
+            "installed_version": version,
+            "python_version": "3.11",
+            "platform": "ubuntu-latest",
+            "version_track": track,
+            "requested_version": requested,
+            "outcome": "success",
+            "observed_at": "2026-12-04T00:00:00+00:00",
+            "source_revision": "a" * 40,
+            "workflow_run": "123/1",
+        }
+        (source / f"result-{track}.json").write_text(json.dumps(result), encoding="utf-8")
+    dashboard_path = tmp_path / "dashboard"
+    dashboard = build_dashboard(source, dashboard_path, matrix=matrix)
+    manifest_path = tmp_path / "compatibility.json"
+    manifest_path.write_text(
+        (dashboard_path / "compatibility.json").read_text(encoding="utf-8"),
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(compatibility, "_MANIFEST_PATH", manifest_path)
+
+    observed = compatibility.observations_for("httpx")
+    passport = catalog.passport("httpx")
+
+    assert dashboard["schema_version"] == 4
+    assert observed["status"] == "published", observed
+    assert observed["version_range_coverage"]["semantics"] == (
+        "minimum-sample-latest-tested"
+    )
+    assert observed["version_ranges"][0]["sample_installed_version"] == "0.28.1"
+    assert passport["compatibility"]["ci_version_range_coverage"]["complete"] is True
+
+    forged = json.loads(manifest_path.read_text(encoding="utf-8"))
+    forged["version_evidence"][0]["sample_installed_version"] = "99.99.99"
+    write_manifest(manifest_path, forged)
+    assert compatibility.observations_for("httpx")["status"] == "invalid"
 
 
 def test_missing_manifest_reports_no_published_evidence(

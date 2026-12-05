@@ -75,8 +75,9 @@ work and allows different integrations to initialize independently.
 
 ## Dependency policy
 
-The core has no runtime dependencies. The three curated third-party
-integrations have individual package extras; experimental records can be
+The core has no runtime dependencies. The six curated third-party
+integrations have individual package extras with the CI-tested minimum as a
+lower bound; experimental records can be
 installed directly by their upstream distribution name. Standard-library
 modules need no distribution or extra. Extras make installation convenient;
 they do not isolate dependencies or guarantee that every combination
@@ -124,8 +125,9 @@ loader's elapsed time and outcome.
 The fingerprint omits usernames, hostnames, environment variables, and
 executable paths. CI tests each curated integration at its configured minimum
 version and pip's latest compatible version. Packaged evidence validates the
-requested and installed endpoints for every Python/platform cell. It does not
-claim that versions between those endpoints were exhaustively tested. Platform
+requested and installed floor, sample, and latest releases for every
+Python/platform cell. It does not claim that other versions between those
+releases were exhaustively tested. Platform
 and wheel notes are static registry text, not package-index queries. Accelerator
 probes import only the selected backend and report visible devices without
 running a model workload. PyPI provenance results are informational; AnshPy

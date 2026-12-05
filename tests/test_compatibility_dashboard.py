@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import subprocess
+import tomllib
 from pathlib import Path
 
 import pytest
@@ -17,7 +18,14 @@ def make_result(
     python_version: str = "3.11",
     outcome: str = "success",
 ) -> dict[str, object]:
-    distribution = {"np": "numpy", "pd": "pandas", "requests": "requests"}.get(
+    distribution = {
+        "np": "numpy",
+        "pd": "pandas",
+        "requests": "requests",
+        "httpx": "httpx",
+        "rich": "rich",
+        "click": "click",
+    }.get(
         alias, "numpy"
     )
     return {
@@ -159,12 +167,12 @@ def test_dashboard_rejects_missing_result_directory(tmp_path: Path) -> None:
         build_dashboard(tmp_path / "missing", tmp_path / "dashboard")
 
 
-def test_shared_matrix_expands_to_72_unique_endpoint_cells() -> None:
+def test_shared_matrix_expands_to_216_unique_version_cells() -> None:
     matrix = compatibility_matrix.load_matrix()
     cells = compatibility_matrix.expected_cells(matrix)
     github = compatibility_matrix.github_matrix(matrix)
 
-    assert len(cells) == 72
+    assert len(cells) == 216
     assert len(
         {
             (
@@ -175,12 +183,59 @@ def test_shared_matrix_expands_to_72_unique_endpoint_cells() -> None:
             )
             for cell in cells
         }
-    ) == 72
+    ) == 216
     assert github["python-version"] == ["3.11", "3.12", "3.13", "3.14"]
-    assert set(github["extra"]) == {"numpy", "pandas", "requests"}
-    assert github["version-track"] == ["minimum", "latest"]
-    assert len(github["include"]) == 6
+    assert set(github["extra"]) == {"numpy", "pandas", "requests", "httpx", "rich", "click"}
+    assert github["version-track"] == ["minimum", "sample", "latest"]
+    assert len(github["include"]) == 18
     assert github["include"][0]["target-version"] == "2.3.5"
+    assert github["include"][1]["target-version"] == "2.4.1"
+
+
+def test_optional_extras_use_the_configured_ci_floors() -> None:
+    root = Path(__file__).resolve().parents[1]
+    project = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))
+    optional_dependencies = project["project"]["optional-dependencies"]
+    matrix = compatibility_matrix.load_matrix()
+
+    for extra, integration in matrix["extras"].items():
+        assert optional_dependencies[extra] == [
+            f"{integration['distribution']}>={integration['minimum_version']}"
+        ]
+
+
+def test_matrix_rejects_nonintermediate_samples_and_unhashable_schemas(
+    tmp_path: Path,
+) -> None:
+    matrix_path = tmp_path / "matrix.json"
+    matrix = compatibility_matrix.load_matrix()
+    matrix["extras"]["numpy"]["sample_version"] = matrix["extras"]["numpy"][
+        "minimum_version"
+    ]
+    matrix_path.write_text(json.dumps(matrix), encoding="utf-8")
+    with pytest.raises(ValueError, match="invalid or duplicate integration"):
+        compatibility_matrix.load_matrix(matrix_path)
+
+    matrix = compatibility_matrix.load_matrix()
+    matrix["schema"] = []
+    matrix_path.write_text(json.dumps(matrix), encoding="utf-8")
+    with pytest.raises(ValueError, match="Unsupported compatibility matrix schema"):
+        compatibility_matrix.load_matrix(matrix_path)
+
+
+def test_legacy_versioned_matrix_remains_readable(tmp_path: Path) -> None:
+    matrix = compatibility_matrix.load_matrix()
+    matrix["schema"] = "anshpy.compatibility-matrix/v2"
+    matrix["version_tracks"] = ["minimum", "latest"]
+    for integration in matrix["extras"].values():
+        integration.pop("sample_version")
+    matrix_path = tmp_path / "legacy-matrix.json"
+    matrix_path.write_text(json.dumps(matrix), encoding="utf-8")
+
+    loaded = compatibility_matrix.load_matrix(matrix_path)
+
+    assert loaded["schema"] == "anshpy.compatibility-matrix/v2"
+    assert len(compatibility_matrix.expected_cells(loaded)) == 144
 
 
 @pytest.mark.parametrize(
@@ -273,6 +328,52 @@ def test_dashboard_v3_reports_endpoint_evidence_and_missing_cells(
     assert "123/1" in page
     assert "missing" in page
     assert "intermediate versions" in page.casefold()
+
+
+def test_dashboard_v4_reports_exact_sample_and_range_evidence(tmp_path: Path) -> None:
+    source = tmp_path / "results"
+    output = tmp_path / "dashboard"
+    matrix = compatibility_matrix.load_matrix()
+    matrix.update(
+        extras={"httpx": matrix["extras"]["httpx"]},
+        platforms=["ubuntu-latest"],
+        python_versions=["3.11"],
+    )
+    for index, (track, version, requested) in enumerate(
+        (
+            ("minimum", "0.27.2", "0.27.2"),
+            ("sample", "0.28.1", "0.28.1"),
+            ("latest", "0.29.0", None),
+        )
+    ):
+        write_result(
+            source,
+            f"result-{index}.json",
+            {
+                "schema_version": 2,
+                "alias": "httpx",
+                "distribution": "httpx",
+                "installed_version": version,
+                "python_version": "3.11",
+                "platform": "ubuntu-latest",
+                "version_track": track,
+                "requested_version": requested,
+                "outcome": "success",
+                "observed_at": "2026-12-04T00:00:00+00:00",
+                "source_revision": "a" * 40,
+                "workflow_run": "123/1",
+            },
+        )
+
+    report = build_dashboard(source, output, matrix=matrix)
+    page = (output / "index.html").read_text(encoding="utf-8")
+
+    assert report["schema"] == "anshpy.compatibility/v4"
+    assert report["version_range_coverage"]["complete"] is True
+    assert report["version_range_coverage"]["semantics"] == "minimum-sample-latest-tested"
+    assert report["version_evidence"][0]["sample_installed_version"] == "0.28.1"
+    assert report["version_evidence"][0]["verified"] is True
+    assert "0.28.1" in page
 
 
 def test_dashboard_can_render_all_missing_cells_and_require_complete(
@@ -385,7 +486,8 @@ def test_record_ci_result_rejects_unknown_matrix_extra(
     ("track", "target", "expected_requirement"),
     [
         ("minimum", "2.3.5", "numpy==2.3.5"),
-        ("latest", "", "numpy>=2.3.5"),
+        ("sample", "2.4.1", "numpy==2.4.1"),
+        ("latest", "", "numpy>=2.4.1"),
     ],
 )
 def test_compatibility_installer_uses_safe_exact_or_latest_requirement(

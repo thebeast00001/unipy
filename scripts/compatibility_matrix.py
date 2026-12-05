@@ -9,8 +9,9 @@ from pathlib import Path
 from typing import Any
 
 DEFAULT_MATRIX_PATH = Path(__file__).resolve().parents[1] / ".github" / "compatibility-matrix.json"
-_VERSIONED_SCHEMA = "anshpy.compatibility-matrix/v2"
-_VERSION_TRACKS = ("minimum", "latest")
+_LEGACY_VERSIONED_SCHEMA = "anshpy.compatibility-matrix/v2"
+_VERSIONED_SCHEMA = "anshpy.compatibility-matrix/v3"
+_VERSION_TRACKS = ("minimum", "sample", "latest")
 _VERSION_PATTERN = re.compile(r"[0-9]{1,9}(?:\.[0-9]{1,9}){1,3}\Z")
 _MAX_BYTES = 100_000
 
@@ -45,8 +46,13 @@ def load_matrix(path: Path = DEFAULT_MATRIX_PATH) -> dict[str, Any]:
         "version_tracks",
     }:
         raise ValueError("Compatibility matrix has an unexpected field set")
-    if data["schema"] != _VERSIONED_SCHEMA:
+    matrix_schema = data["schema"]
+    if not isinstance(matrix_schema, str) or matrix_schema not in {
+        _LEGACY_VERSIONED_SCHEMA,
+        _VERSIONED_SCHEMA,
+    }:
         raise ValueError("Unsupported compatibility matrix schema")
+    sampled = matrix_schema == _VERSIONED_SCHEMA
 
     extras = data["extras"]
     if not isinstance(extras, dict) or not extras or len(extras) > 100:
@@ -59,12 +65,18 @@ def load_matrix(path: Path = DEFAULT_MATRIX_PATH) -> dict[str, Any]:
             not isinstance(extra, str)
             or re.fullmatch(r"[A-Za-z0-9_.-]+", extra) is None
             or not isinstance(record, dict)
-            or record.keys() != {"alias", "distribution", "minimum_version"}
+            or record.keys()
+            != (
+                {"alias", "distribution", "minimum_version", "sample_version"}
+                if sampled
+                else {"alias", "distribution", "minimum_version"}
+            )
         ):
             raise ValueError(f"Compatibility matrix has invalid integration entry {extra!r}")
         alias = record["alias"]
         distribution = record["distribution"]
         minimum_version = record["minimum_version"]
+        sample_version = record.get("sample_version")
         if (
             not isinstance(alias, str)
             or re.fullmatch(r"[A-Za-z0-9_.-]+", alias) is None
@@ -72,6 +84,15 @@ def load_matrix(path: Path = DEFAULT_MATRIX_PATH) -> dict[str, Any]:
             or re.fullmatch(r"[A-Za-z0-9_.-]+", distribution) is None
             or not isinstance(minimum_version, str)
             or _VERSION_PATTERN.fullmatch(minimum_version) is None
+            or (
+                sampled
+                and (
+                    not isinstance(sample_version, str)
+                    or _VERSION_PATTERN.fullmatch(sample_version) is None
+                    or not version_at_least(sample_version, minimum_version)
+                    or version_at_least(minimum_version, sample_version)
+                )
+            )
             or alias in seen_aliases
             or distribution.casefold() in seen_distributions
         ):
@@ -82,6 +103,7 @@ def load_matrix(path: Path = DEFAULT_MATRIX_PATH) -> dict[str, Any]:
             "alias": alias,
             "distribution": distribution,
             "minimum_version": minimum_version,
+            **({"sample_version": sample_version} if sampled else {}),
         }
 
     def validate_dimension(name: str, pattern: str) -> list[str]:
@@ -102,12 +124,15 @@ def load_matrix(path: Path = DEFAULT_MATRIX_PATH) -> dict[str, Any]:
     platforms = validate_dimension("platforms", r"[A-Za-z0-9_.-]+")
     python_versions = validate_dimension("python_versions", r"[0-9]+\.[0-9]+")
     version_tracks = validate_dimension("version_tracks", r"[a-z]+")
-    if tuple(version_tracks) != _VERSION_TRACKS:
-        raise ValueError("Compatibility matrix version_tracks must be minimum, latest in order")
+    expected_tracks = _VERSION_TRACKS if sampled else ("minimum", "latest")
+    if tuple(version_tracks) != expected_tracks:
+        raise ValueError(
+            "Compatibility matrix version_tracks do not match the selected schema"
+        )
     if len(validated_extras) * len(platforms) * len(python_versions) * len(version_tracks) > 1_000:
         raise ValueError("Compatibility matrix exceeds 1,000 expected cells")
     return {
-        "schema": _VERSIONED_SCHEMA,
+        "schema": matrix_schema,
         "extras": validated_extras,
         "platforms": platforms,
         "python_versions": python_versions,
@@ -127,7 +152,11 @@ def github_matrix(matrix: dict[str, Any]) -> dict[str, Any]:
                 "extra": extra,
                 "version-track": track,
                 "target-version": (
-                    integration["minimum_version"] if track == "minimum" else ""
+                    integration["minimum_version"]
+                    if track == "minimum"
+                    else integration["sample_version"]
+                    if track == "sample"
+                    else ""
                 ),
             }
             for extra, integration in matrix["extras"].items()
@@ -139,12 +168,13 @@ def github_matrix(matrix: dict[str, Any]) -> dict[str, Any]:
 def expected_cells(matrix: dict[str, Any]) -> list[dict[str, Any]]:
     """Expand configured dimensions into deterministic observation identities."""
     matrix_schema = matrix.get("schema")
-    if matrix_schema not in {
+    if not isinstance(matrix_schema, str) or matrix_schema not in {
         "anshpy.compatibility-matrix/v1",
+        _LEGACY_VERSIONED_SCHEMA,
         _VERSIONED_SCHEMA,
     }:
         raise ValueError("Unsupported compatibility matrix schema")
-    versioned = matrix_schema == _VERSIONED_SCHEMA
+    versioned = matrix_schema in {_LEGACY_VERSIONED_SCHEMA, _VERSIONED_SCHEMA}
     tracks = matrix["version_tracks"] if versioned else [None]
     cells: list[dict[str, Any]] = []
     for extra, record in matrix["extras"].items():
@@ -161,7 +191,11 @@ def expected_cells(matrix: dict[str, Any]) -> list[dict[str, Any]]:
                     if versioned:
                         cell["version_track"] = track
                         cell["requested_version"] = (
-                            record["minimum_version"] if track == "minimum" else None
+                            record["minimum_version"]
+                            if track == "minimum"
+                            else record["sample_version"]
+                            if track == "sample"
+                            else None
                         )
                     cells.append(cell)
     return sorted(

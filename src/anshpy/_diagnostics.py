@@ -81,14 +81,20 @@ def integration_report(spec: IntegrationSpec) -> dict[str, Any]:
         and type(range_coverage.get("expected_ranges")) is int
         and range_coverage["expected_ranges"] > 0
     )
+    sampled_evidence = (
+        isinstance(range_coverage, dict)
+        and range_coverage.get("semantics") == "minimum-sample-latest-tested"
+    )
     if spec.distribution_name is None:
         version_status = "not-applicable"
     elif installed_version is None:
         version_status = "not-installed"
     elif endpoint_range_verified:
-        version_status = "endpoint-range-tested"
+        version_status = "sampled-range-tested" if sampled_evidence else "endpoint-range-tested"
     elif endpoint_range_reported:
-        version_status = "endpoint-range-incomplete"
+        version_status = (
+            "sampled-range-incomplete" if sampled_evidence else "endpoint-range-incomplete"
+        )
     elif spec.tested_version_range is None:
         version_status = "no-tested-range-recorded"
     elif spec.tested_version_range.startswith("==") and not any(
@@ -435,9 +441,9 @@ def doctor_report(health_manager: str | None = None) -> dict[str, Any]:
         "summary": summary,
         "integrations": integrations,
         "version_range_note": (
-            "CI checks each configured minimum and the latest compatible upstream "
-            "release. These are endpoint tests; intermediate package versions are "
-            "not exhaustively tested."
+            "CI checks the configured minimum, one configured intermediate sample, and "
+            "the latest compatible upstream release. Other intermediate package versions "
+            "are not exhaustively tested."
         ),
     }
     if health_manager is not None:

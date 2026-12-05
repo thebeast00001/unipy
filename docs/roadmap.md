@@ -15,7 +15,7 @@
 | 9 | Support tiers and Python/platform notes per integration | Implemented |
 | 10 | Diagnostics that distinguish missing packages from broken imports | Implemented |
 
-The catalog has 106 entries. Three third-party integrations have the
+The catalog has 106 entries. Six third-party integrations have the
 `supported` tier and are configured in the integration CI matrix; other
 third-party mappings are marked `experimental`. Standard-library entries are
 marked `core`.
@@ -27,7 +27,7 @@ marked `core`.
 | 11 | Read-only `anshpy doctor` report | Implemented |
 | 12 | Machine-readable JSON diagnostics | Implemented |
 | 13 | `anshpy explain <alias>` showing alias, import path, distribution, and extra | Implemented |
-| 14 | Installed-version report with tested-range status | Partial; no ranges are published yet |
+| 14 | Installed-version report with tested-range status | Implemented; CI floor, sample, and latest evidence |
 | 15 | Import trace with integration load times | Implemented |
 | 16 | Environment fingerprint for reproducible bug reports | Implemented |
 | 17 | Detection of common import-name/distribution-name mistakes | Implemented |
@@ -35,11 +35,12 @@ marked `core`.
 | 19 | Read-only dependency health checks delegated to pip/uv | Implemented |
 | 20 | Install plans for a chosen package set, without execution | Implemented |
 
-CI compatibility evidence now tests each curated integration's configured
-minimum and pip's latest compatible version across the supported Python and
-platform matrix. `doctor` reports both endpoints and calls out incomplete
-proof. Versions between endpoints are not exhaustively tested. Platform and
-wheel notes are catalog guidance, not live package-index queries.
+CI compatibility evidence tests each curated integration's configured
+minimum, fixed intermediate sample, and pip's latest compatible version
+across the supported Python and platform matrix. `doctor` reports these
+releases and calls out incomplete proof. Other versions between samples are
+not exhaustively tested. Platform and wheel notes are catalog guidance, not
+live package-index queries.
 
 ## Later
 
@@ -66,13 +67,14 @@ been deprecated.
 
 ## Boundaries
 
-The compatibility workflow expands a checked-in matrix across three curated
-integrations, three operating systems, Python 3.11–3.14, and minimum/latest
-version tracks. Each CI cell records the requested and installed package
-version, Python version, runner label, source revision, workflow run, and test
-outcome. The dashboard validates all expected cells and displays missing
-ones; only complete endpoint evidence can be bundled into the CI-built
-package. Intermediate package versions are not exhaustively tested. Hardware probes only
+The compatibility workflow expands a checked-in matrix across six curated
+integrations, three operating systems, Python 3.11–3.14, and minimum/sample/latest
+version tracks (216 cells). Each CI cell records the requested and installed
+package version, Python version, runner label, source revision, workflow run,
+and test outcome. The dashboard validates all expected cells and displays
+missing ones; only complete evidence can be bundled into the CI-built package.
+Artifacts are retained for 90 days. Versions other than the configured floor,
+sample, and latest release are not exhaustively tested. Hardware probes only
 query device visibility. Provenance and vulnerability lookups contact PyPI
 only when explicitly requested; provenance metadata is displayed without
 cryptographic verification. Plugins run only when explicitly allowlisted and

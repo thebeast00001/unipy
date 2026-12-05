@@ -4,7 +4,13 @@ from anshpy._registry import INTEGRATIONS
 
 
 def test_registry_contains_the_mvp_integrations() -> None:
-    assert {"np", "pd", "requests", "random"} <= set(INTEGRATIONS)
+    assert {"np", "pd", "requests", "httpx", "rich", "click", "random"} <= set(
+        INTEGRATIONS
+    )
+    assert all(
+        INTEGRATIONS[alias].support_tier == "supported"
+        for alias in ("np", "pd", "requests", "httpx", "rich", "click")
+    )
     assert INTEGRATIONS["np"].module_name == "numpy"
     assert INTEGRATIONS["pd"].distribution_name == "pandas"
     assert INTEGRATIONS["requests"].extra == "requests"

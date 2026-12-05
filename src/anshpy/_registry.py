@@ -13,7 +13,7 @@ from urllib.parse import quote
 
 SupportTier = Literal["core", "supported", "experimental"]
 SourceType = Literal["standard-library", "third-party"]
-REGISTRY_VERSION = "1.1.0"
+REGISTRY_VERSION = "1.2.0"
 
 
 @dataclass(frozen=True, slots=True)
@@ -229,6 +229,51 @@ _CORE_SPECS = (
         description="HTTP requests for web APIs and services.",
         python_note=(
             "AnshPy integration CI tests Python 3.11–3.14; consult Requests for its "
+            "full supported range."
+        ),
+        platform_note=("AnshPy integration CI targets Windows, macOS, and Linux."),
+    ),
+    IntegrationSpec(
+        alias="httpx",
+        module_name="httpx",
+        distribution_name="httpx",
+        extra="httpx",
+        category="web",
+        tags=("http", "async", "networking"),
+        support_tier="supported",
+        description="Sync and async HTTP client.",
+        python_note=(
+            "AnshPy integration CI tests Python 3.11–3.14; consult HTTPX for its "
+            "full supported range."
+        ),
+        platform_note=("AnshPy integration CI targets Windows, macOS, and Linux."),
+    ),
+    IntegrationSpec(
+        alias="rich",
+        module_name="rich",
+        distribution_name="rich",
+        extra="rich",
+        category="devtools",
+        tags=("terminal", "formatting"),
+        support_tier="supported",
+        description="Rich text and formatting for terminals.",
+        python_note=(
+            "AnshPy integration CI tests Python 3.11–3.14; consult Rich for its "
+            "full supported range."
+        ),
+        platform_note=("AnshPy integration CI targets Windows, macOS, and Linux."),
+    ),
+    IntegrationSpec(
+        alias="click",
+        module_name="click",
+        distribution_name="click",
+        extra="click",
+        category="devtools",
+        tags=("cli", "arguments"),
+        support_tier="supported",
+        description="Composable command-line interfaces.",
+        python_note=(
+            "AnshPy integration CI tests Python 3.11–3.14; consult Click for its "
             "full supported range."
         ),
         platform_note=("AnshPy integration CI targets Windows, macOS, and Linux."),
@@ -822,6 +867,7 @@ _SPECS = (
     *(
         _experimental_spec(alias, module_name, distribution, category, tags, description)
         for alias, module_name, distribution, category, tags, description in _EXPERIMENTAL_MODULES
+        if alias not in {"httpx", "rich", "click"}
     ),
 )
 
